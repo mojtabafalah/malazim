@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحدي الملازم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#1c2333; --muted:#6b7385; --line:#e3e7ef;
+    --navy:#1c2333; --navy2:#2d3a56; --elec:#e8891c; --comm:#2563eb; --acc:#e8891c;
+    --ok:#15924a; --ok-soft:#e6f6ec; --bad:#d23b3b; --bad-soft:#fdeaea; --gold:#f5b301;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:'Cairo',Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:14px 14px 30px}
+  .wrap{max-width:640px;margin:0 auto}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* start */
+  .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:22px;padding:22px 18px;text-align:center;position:relative;overflow:hidden}
+  .hero h1{margin:4px 0 2px;font-size:32px;font-weight:900}
+  .hero p{margin:0;opacity:.85;font-size:15px}
+  .hero .big{font-size:46px;line-height:1}
+  .best{display:inline-block;margin-top:10px;background:rgba(255,255,255,.12);border-radius:20px;padding:3px 14px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+  .card h3{margin:0 0 10px;font-size:16px}
+  .name{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfd}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{flex:1;min-width:120px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font-weight:700;font-size:15px;color:var(--ink)}
+  .chip.on{border-color:var(--acc);background:var(--acc);color:#fff}
+  .chip small{display:block;font-weight:600;font-size:12px;opacity:.8}
+  .go{width:100%;margin-top:16px;border:0;border-radius:16px;padding:15px;font-size:20px;font-weight:900;color:#fff;background:var(--acc);box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s}
+  .go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .rules{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted);line-height:1.9}
+
+  /* play */
+  .top{display:flex;align-items:center;gap:10px}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:5px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+  .pill.fire{color:var(--bad)}
+  .prog{flex:1;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+  .timer{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:12px}
+  .timer i{display:block;height:100%;background:var(--ok);width:100%}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:12px;box-shadow:0 8px 24px rgba(20,30,60,.06)}
+  .qmeta{font-size:13px;color:var(--muted);font-weight:700}
+  .q{font-size:20px;font-weight:800;line-height:1.6;margin:8px 0 14px}
+  .ans{display:flex;flex-direction:column;gap:10px}
+  .a{display:flex;align-items:center;gap:10px;text-align:right;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-size:16px;font-weight:600;color:var(--ink);transition:transform .08s,border-color .15s}
+  .a:active{transform:scale(.98)}
+  .a b{flex:0 0 30px;height:30px;border-radius:9px;background:#eef1f6;display:grid;place-items:center;font-size:14px}
+  .a.ok{border-color:var(--ok);background:var(--ok-soft)} .a.ok b{background:var(--ok);color:#fff}
+  .a.no{border-color:var(--bad);background:var(--bad-soft)} .a.no b{background:var(--bad);color:#fff}
+  .a.gone{opacity:.25;pointer-events:none}
+  .a:disabled{cursor:default}
+  .tools{display:flex;gap:8px;margin-top:12px}
+  .tool{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}
+  .tool:disabled{opacity:.4}
+  .exp{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.8}
+  .exp.ok{background:var(--ok-soft)} .exp.no{background:var(--bad-soft)}
+  .next{width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px;font-size:18px;font-weight:800;color:#fff;background:var(--navy)}
+  .pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-size:40px;font-weight:900;color:var(--ok);opacity:0;pointer-events:none;transition:all .35s;text-shadow:0 4px 14px rgba(0,0,0,.15)}
+  .pop.show{opacity:1;transform:translate(-50%,-90%) scale(1)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .shake{animation:shake .3s}
+
+  /* end */
+  .stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+  .score{font-size:56px;font-weight:900;line-height:1;color:var(--gold)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .grid3 div{background:#f1f3f8;border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--muted)}
+  .grid3 b{display:block;font-size:22px;color:var(--ink)}
+  .rev{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .rev li{border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.8}
+  .rev .r{color:var(--ok);font-weight:700}.rev .w{color:var(--bad);text-decoration:line-through}
+  .row2{display:flex;gap:8px}
+  .row2 .go{margin-top:12px}
+  .ghost{background:#fff!important;color:var(--ink)!important;border:2px solid var(--line)!important;box-shadow:none!important}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+  .sound{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:4px 10px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== START ===== -->
+<section id="sStart">
+  <div class="hero">
+    <button class="sound" id="snd" title="الصوت">🔊</button>
+    <div class="big">🎮</div>
+    <h1>تحدي الملازم</h1>
+    <p>جاوب على أسئلة الملازم واجمع أعلى نقاط!</p>
+    <div class="best" id="bestBox">🏆 أفضل نتيجة: <b id="bestV">0</b></div>
+  </div>
+
+  <div class="card">
+    <h3>👤 اسمك</h3>
+    <input class="name" id="nm" maxlength="30" placeholder="اكتب اسمك (اختياري)">
+  </div>
+
+  <div class="card">
+    <h3>📚 المادة</h3>
+    <div class="opts" id="subj">
+      <button class="chip on" data-v="elec">⚡ الكهرباء<small>أساسيات الكهرباء والإلكترونيك</small></button>
+      <button class="chip" data-v="comm">📡 الاتصالات<small>مبادئ الاتصالات والشبكات</small></button>
+    </div>
+    <h3 style="margin-top:14px">📖 الفصل</h3>
+    <div class="opts" id="chap"></div>
+    <button class="go" id="start">يلا نبدي! 🚀</button>
+  </div>
+
+  <div class="card">
+    <h3>📋 القوانين</h3>
+    <ul class="rules">
+      <li>⏱️ 10 أسئلة، ولكل سؤال 20 ثانية.</li>
+      <li>⭐ الجواب الصح = 10 نقاط + نقاط إضافية حسب سرعتك.</li>
+      <li>🔥 جاوب صح ورا بعض وتتضاعف نقاطك.</li>
+      <li>✂️ «حذف جوابين» مرة وحدة بكل لعبة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== PLAY ===== -->
+<section id="sPlay" class="hidden">
+  <div class="top">
+    <div class="pill">⭐ <span id="pts">0</span></div>
+    <div class="prog"><i id="progBar" style="width:0"></i></div>
+    <div class="pill fire" id="streakBox">🔥 0</div>
+  </div>
+  <div class="timer"><i id="tBar"></i></div>
+  <div class="qcard" id="qc">
+    <div class="qmeta" id="qMeta"></div>
+    <div class="q" id="qText"></div>
+    <div class="ans" id="ans"></div>
+    <div class="tools">
+      <button class="tool" id="fifty">✂️ حذف جوابين</button>
+      <button class="tool" id="quit">🏳️ إنهاء</button>
+    </div>
+    <div class="exp hidden" id="exp"></div>
+    <button class="next hidden" id="next">السؤال التالي ←</button>
+  </div>
+</section>
+
+<!-- ===== END ===== -->
+<section id="sEnd" class="hidden">
+  <div class="hero">
+    <div class="stars" id="stars"></div>
+    <div class="score" id="final">0</div>
+    <p id="endMsg"></p>
+    <div class="best" id="newBest"></div>
+  </div>
+  <div class="grid3">
+    <div><b id="eRight">0</b>صحيحة</div>
+    <div><b id="eWrong">0</b>خاطئة</div>
+    <div><b id="eStreak">0</b>أطول سلسلة 🔥</div>
+  </div>
+  <div class="row2">
+    <button class="go" id="again">العب ثانية 🔁</button>
+    <button class="go ghost" id="home">الرئيسية</button>
+  </div>
+  <div class="card" id="revBox">
+    <h3>📝 راجع أخطائك</h3>
+    <ul class="rev" id="rev"></ul>
+  </div>
+</section>
+
+<footer>إعداد م. مجتبى فلاح حسن العلي — مدرسة إيليا المهنية</footer>
+</div>
+<div class="pop" id="pop"></div>
+
+<script>
+/* ===================== بنك الأسئلة (من الملازم) =====================
+   o[0] هو الجواب الصحيح دائماً — الترتيب ينخلط وقت اللعب */
+const Q = [
+/* ---------- الكهرباء · الفصل الأول ---------- */
+{s:'elec',c:1,q:'ما وحدة قياس الشحنة الكهربائية؟',o:['الكولوم (C)','الأمبير (A)','الفولت (V)','الأوم (Ω)'],e:'الشحنة يرمز لها بالرمز q وتقاس بالكولوم C.'},
+{s:'elec',c:1,q:'العلاقة I = dq / dt تمثل:',o:['التيار الكهربائي','الجهد الكهربائي','المقاومة الكهربائية','القدرة الكهربائية'],e:'التيار هو معدل مرور الشحنة بالنسبة إلى الزمن.'},
+{s:'elec',c:1,q:'التيار الثابت القيمة ولا يغيّر اتجاهه مع الزمن هو:',o:['التيار المستمر DC','التيار المتناوب AC','التيار الجيبي','التيار المربع'],e:'التيار المستمر DC ثابت القيمة والاتجاه.'},
+{s:'elec',c:1,q:'التيار الذي يتغير بقيمته واتجاهه دورياً مثل الموجة الجيبية هو:',o:['التيار المتناوب AC','التيار المستمر DC','تيار البطارية','التيار الساكن'],e:'التيار المتناوب AC متغير القيمة والاتجاه دورياً.'},
+{s:'elec',c:1,q:'الشغل اللازم لنقل وحدة الشحنات من نقطة إلى أخرى يسمى:',o:['الجهد الكهربائي','التيار الكهربائي','المقاومة','الشحنة'],e:'الجهد هو الشغل اللازم لنقل وحدة الشحنة ويقاس بالفولت.'},
+{s:'elec',c:1,q:'حسب R = V / I، إذا زاد التيار عند ثبات الجهد فإن المقاومة:',o:['تقل','تزداد','تبقى ثابتة','تصير صفراً دائماً'],e:'المقاومة تتناسب عكسياً مع التيار عند ثبات الجهد.'},
+{s:'elec',c:1,q:'يمتاز جهاز الكلفانوميتر بقياس:',o:['التيارات الصغيرة بدقة عالية','الجهود العالية جداً','المقاومات الكبيرة فقط','القدرة الكهربائية'],e:'الكلفانوميتر يقيس التيارات الصغيرة بدقة عالية.'},
+{s:'elec',c:1,q:'المغناطيس في الكلفانوميتر يكون على شكل حرف:',o:['U','L','T','O'],e:'يتكون من مغناطيس قوي على شكل حرف U ونابض وملف متحرك متصل بالمؤشر.'},
+{s:'elec',c:1,q:'الجهاز المستخدم لقياس فرق الجهد بين نقطتين في الدائرة هو:',o:['الفولتميتر','الأميتر','الكلفانوميتر','مولد الدالة'],e:'الفولتميتر (مقياس الفولت) يقيس فرق الجهد.'},
+{s:'elec',c:1,q:'معنى الاختصار A.V.O في جهاز الأفوميتر:',o:['أمبير، فولت، أوم','أمبير، واط، أوم','أوم، فولت، أمبير ساعة','أمبير، فولت، أوسيلوسكوب'],e:'جهاز واحد يقيس التيار (A) والجهد (V) والمقاومة (O).'},
+{s:'elec',c:1,q:'التدريج العلوي في الأفوميتر التناظري يختص بقراءة:',o:['المقاومة Ω','الجهد المتناوب فقط','مستوى الإشارة dB','التيار المستمر فقط'],e:'التدريج العلوي للمقاومة ويرمز له بالأوم Ω.'},
+{s:'elec',c:1,q:'أي مما يأتي من مميزات أجهزة القياس الرقمية؟',o:['لا تحتاج إلى ضبط الأصفار','تحتاج وضعاً أفقياً دائماً','قراءتها صعبة لغير المتخصص','دقتها قليلة'],e:'من مميزاتها: قراءة مباشرة، دقة عالية، سهولة الحمل، ولا تحتاج ضبط الأصفار.'},
+{s:'elec',c:1,q:'الجهاز المختبري الذي يولد موجات جيبية ومربعة ومثلثة وسن منشار هو:',o:['مولد الدالة','مجهز القدرة','الأفوميتر','الكلفانوميتر'],e:'مولد الدالة الرقمية يولد الموجات بمختلف أشكالها.'},
+{s:'elec',c:1,q:'الجهاز الذي يمكّننا من رؤية صورة الإشارة ومعرفة شكلها هو:',o:['راسم الإشارة (الأوسيلوسكوب)','الفولتميتر','الأميتر','مجهز القدرة'],e:'الأوسيلوسكوب يعرض شكل الإشارة ويساعد على فحص عمل الدوائر.'},
+{s:'elec',c:1,q:'في مجهز القدرة، الجزء الذي يحول الفولتية المتناوبة إلى مستمرة هو:',o:['المقوّم','المحول','منظم الجهد','الحمل'],e:'يتكون من محول قدرة، ومقوّم لتحويل AC إلى DC، ودوائر استقرارية.'},
+
+/* ---------- الكهرباء · الفصل الثاني ---------- */
+{s:'elec',c:2,q:'القوة الدافعة الكهربائية للعمود الجاف تساوي:',o:['1.5 V','3 V','9 V','12 V'],e:'ق.د.ك للعمود الجاف 1.5 فولت.'},
+{s:'elec',c:2,q:'في العمود الجاف، القطب السالب هو إناء مصنوع من:',o:['الخارصين (الزنك)','الكاربون','النحاس','المنغنيز'],e:'إناء الخارصين هو القطب السالب، وعمود الكاربون في القلب هو الموجب.'},
+{s:'elec',c:2,q:'الميزة الأساسية للخلايا الثانوية (كبطارية السيارة) أنها:',o:['قابلة للشحن','تستعمل مرة واحدة','لا تحتوي محلولاً','جهدها صفر'],e:'الخلايا الثانوية قابلة للشحن مرات عديدة.'},
+{s:'elec',c:2,q:'أي بطارية تتلف بسرعة إذا شُحنت أكثر من 24 ساعة؟',o:['أيون الليثيوم Li-Ion','النيكل كادميوم NiCd','هيدريد معدن النيكل NiMH','العمود الجاف'],e:'Li-Ion عمرها أطول ووزنها أخف، لكنها تتلف بالشحن الزائد.'},
+{s:'elec',c:2,q:'البطارية الصديقة للبيئة لأنها لا تحتوي الكادميوم هي:',o:['NiMH','NiCd','Li-Ion','العمود الجاف'],e:'هيدريد معدن النيكل NiMH غير سامة، سعتها أكبر ووزنها أخف.'},
+{s:'elec',c:2,q:'توصيل الأعمدة على التوالي يؤدي إلى زيادة:',o:['الفولتية','مدة التشغيل فقط مع ثبات الفولتية','المقاومة الداخلية إلى صفر','لا يتغير شيء'],e:'التوالي يزيد الفولتية، والتوازي يزيد السعة (مدة التشغيل).'},
+{s:'elec',c:2,q:'شرط توصيل البطاريات على التوازي:',o:['أن تتماثل في الفولتية والمقاومة الداخلية','أن تكون مختلفة الفولتية','أن تكون من نوعين مختلفين','لا يوجد شرط'],e:'يجب أن تتماثل البطاريات بالفولتية والمقاومة الداخلية.'},
+{s:'elec',c:2,q:'المقاومة الحرارية PTC:',o:['تزداد مقاومتها بارتفاع الحرارة','تقل مقاومتها بارتفاع الحرارة','تتغير مع الضوء','تتغير مع الجهد'],e:'PTC معامل حراري موجب: الحرارة ترفع المقاومة. NTC بالعكس.'},
+{s:'elec',c:2,q:'المقاومة التي تتغير قيمتها بتغير شدة الضوء الساقط عليها:',o:['LDR','VDR','NTC','PTC'],e:'LDR مقاومة ضوئية.'},
+{s:'elec',c:2,q:'المقاومة الجهدية VDR تتغير قيمتها بتغير:',o:['الجهد المسلط عليها','درجة الحرارة','شدة الضوء','دوران عمود'],e:'VDR = Voltage Dependent Resistor.'},
+{s:'elec',c:2,q:'مقاومة ألوانها: أحمر، بني، أحمر، ذهبي. قيمتها:',o:['2.1 kΩ ± 5%','21 Ω ± 10%','212 Ω ± 5%','2.1 kΩ ± 20%'],e:'أحمر=2، بني=1، أحمر=×100 → 2100Ω، والذهبي ±5%.'},
+{s:'elec',c:2,q:'الحلقة الفضية في شفرة الألوان تعني تفاوتاً مقداره:',o:['± 10%','± 5%','± 20%','± 1%'],e:'ذهبي ±5%، فضي ±10%، بدون لون ±20%.'},
+{s:'elec',c:2,q:'مقاومتان 4Ω و 2Ω على التوالي مع مصدر 18V. التيار الكلي يساوي:',o:['3 A','9 A','4.5 A','1 A'],e:'RT = 4+2 = 6Ω، و I = 18 ÷ 6 = 3A.'},
+{s:'elec',c:2,q:'ثلاث مقاومات (6، 9، 18) أوم على التوازي. المقاومة المكافئة:',o:['3 Ω','33 Ω','6 Ω','11 Ω'],e:'1/R = 1/6 + 1/9 + 1/18 = 6/18 = 1/3 → R = 3Ω.'},
+{s:'elec',c:2,q:'في ربط المقاومات على التوالي:',o:['التيار ثابت والجهد يتوزع','الجهد ثابت والتيار يتوزع','الاثنان ثابتان','الاثنان يتوزعان'],e:'التوالي: التيار ثابت. التوازي: الجهد ثابت.'},
+{s:'elec',c:2,q:'الدائرة الكهربائية البسيطة تتكون من:',o:['مصدر، مفتاح، حمل، أسلاك','مصدر وحمل فقط','مفتاح وأسلاك فقط','مقاومة ومتسعة'],e:'أربعة أجزاء: مصدر جهد، مفتاح، حمل (مصباح)، أسلاك توصيل.'},
+
+/* ---------- الكهرباء · الفصل الثالث ---------- */
+{s:'elec',c:3,q:'المتسعة تخزن الطاقة على شكل:',o:['شحنة كهربائية','مجال مغناطيسي','حرارة','ضوء'],e:'المتسعة صفيحتان يفصلهما عازل وتخزن الطاقة كشحنة.'},
+{s:'elec',c:3,q:'وحدة قياس سعة المتسعة:',o:['الفاراد F','الهنري H','الأوم Ω','الكولوم C'],e:'السعة C تقاس بالفاراد، ولأنه كبير نستخدم أجزاءه.'},
+{s:'elec',c:3,q:'البيكو فاراد (pF) يساوي:',o:['10⁻¹² F','10⁻⁶ F','10⁻⁹ F','10⁻³ F'],e:'مايكرو 10⁻⁶، نانو 10⁻⁹، بيكو 10⁻¹².'},
+{s:'elec',c:3,q:'متسعتان كل منهما 10µF ربطتا على التوالي. السعة المكافئة:',o:['5 µF','20 µF','10 µF','100 µF'],e:'بالتوالي: 1/C = 1/10 + 1/10 → C = 5µF. وبالتوازي 20µF.'},
+{s:'elec',c:3,q:'عند ربط المتسعات على التوازي تكون السعة المكافئة:',o:['أكبر من أكبر متسعة','أصغر من أصغر متسعة','تساوي أصغر متسعة','صفراً'],e:'بالتوازي تُجمع السعات مباشرة: Ceq = C1 + C2 + ...'},
+{s:'elec',c:3,q:'حسب قاعدة اليد اليمنى، الإبهام يشير إلى:',o:['القطب الشمالي للمجال','اتجاه التيار','القطب الجنوبي','اتجاه الإلكترونات'],e:'نلف الأصابع باتجاه التيار، فيشير الإبهام إلى القطب الشمالي.'},
+{s:'elec',c:3,q:'الملف المتغير قلبه مصنوع من مادة:',o:['الفيرايت','الهواء','النحاس','البلاستك'],e:'الملف الثابت قلبه هوائي أو حديدي، والمتغير قلبه فيرايت.'},
+{s:'elec',c:3,q:'المحولة الكهربائية تعمل بالتيار:',o:['المتناوب فقط','المستمر فقط','المستمر والمتناوب','الساكن'],e:'المحولة تحتاج مجالاً متغيراً، لذلك تعمل بالمتناوب فقط.'},
+{s:'elec',c:3,q:'المحولات عالية التردد (الراديو والخلوي) قلبها:',o:['هوائي','حديدي','مسحوق الحديد','نحاسي'],e:'منخفضة التردد: حديدي. متوسطة: مسحوق حديد/فيرايت. عالية: هوائي.'},
+{s:'elec',c:3,q:'المحولة الرافعة تكون فيها:',o:['لفات الثانوي أكثر من الابتدائي','لفات الثانوي أقل','اللفات متساوية','بدون ملف ثانوي'],e:'Vs/Vp = Ns/Np، فزيادة لفات الثانوي ترفع الجهد.'},
+{s:'elec',c:3,q:'المتسعة الكيميائية (الإلكتروليتية):',o:['ذات قطبية ويجب مراعاة توصيلها','بلا قطبية','سعتها بالبيكو فقط','توصل بأي اتجاه'],e:'الكيميائية ذات قطبية وسعتها كبيرة، ولو انعكست تتلف.'},
+{s:'elec',c:3,q:'متسعة سيراميك مكتوب عليها 104، سعتها:',o:['100 nF','104 pF','10 nF','1 µF'],e:'10 × 10⁴ = 100000 pF = 100 nF.'},
+{s:'elec',c:3,q:'عند فحص ملف بالأفوميتر ظهرت القراءة لانهاية (OL)، معناها:',o:['السلك مقطوع داخل الملف','الملف سليم','قصر بين اللفات','الملف مشحون'],e:'مقاومة صغيرة ثابتة = سليم، لانهاية = مقطوع، صفر = قصر.'},
+
+/* ---------- الاتصالات · الفصل الأول ---------- */
+{s:'comm',c:1,q:'عناصر الاتصال الأساسية هي:',o:['المرسل، الرسالة، القناة، المستقبل','المرسل والمستقبل فقط','الرسالة والضجيج','الهاتف والإنترنت'],e:'أربعة عناصر: المرسل، الرسالة، قناة الاتصال، المستقبل.'},
+{s:'comm',c:1,q:'الواسطة التي تنتقل بها الرسالة من المرسل إلى المستقبل تسمى:',o:['قناة الاتصال','المستقبل','الرسالة','المحول'],e:'قناة الاتصال قد تكون أسلاكاً أو قابلوات محورية أو دليلاً موجياً أو أليافاً بصرية.'},
+{s:'comm',c:1,q:'تناقص قوة الإشارة المرسلة ويزداد بزيادة طول القناة يسمى:',o:['التوهين','التشوه','التداخل','الضجيج'],e:'التوهين: تناقص اتساع أو قوة الإشارة، ويزداد بطول القناة.'},
+{s:'comm',c:1,q:'تغيّر شكل الإشارة بسبب عدم الاستجابة الصحيحة للمنظومة يسمى:',o:['التشوه','التوهين','التداخل','البث'],e:'التشوه: تغيير وتشويه لشكل الإشارة المرسلة.'},
+{s:'comm',c:1,q:'تأثير خارجي من إشارات عادةً من صنع الإنسان وشكلها يشبه الإشارة المرسلة:',o:['التداخل','الضجيج','التوهين','التشوه'],e:'التداخل من إشارات خارجية صنعها الإنسان.'},
+{s:'comm',c:1,q:'إشارات كهربائية عشوائية من مسببات طبيعية داخل وخارج المنظومة:',o:['الضجيج (الضوضاء)','التداخل','التوهين','الرسالة'],e:'الضجيج إشارات عشوائية من مسببات طبيعية.'},
+{s:'comm',c:1,q:'نمط الاتصال الذي تُنقل فيه البيانات باتجاه واحد فقط:',o:['البسيط Simple','النصفي Half Duplex','الكلي Full Duplex','المختلط'],e:'البسيط: من المرسل إلى المستقبل فقط.'},
+{s:'comm',c:1,q:'الإرسال باتجاهين لكن ليس في نفس الوقت هو نمط:',o:['نصفي Half Duplex','كلي Full Duplex','بسيط Simple','بث Broadcast'],e:'النصفي: كل طرف يرسل أو يستقبل، لكن ليس بنفس اللحظة.'},
+{s:'comm',c:1,q:'الهاتف الخلوي الحديث مثال على نمط الاتصال:',o:['الكلي Full Duplex','النصفي','البسيط','أحادي الاتجاه'],e:'الكلي: الإرسال والاستقبال بالاتجاهين في آن واحد.'},
+{s:'comm',c:1,q:'الأنظمة التي تبث من مرسل واحد إلى عدد كبير من المستقبلات:',o:['أنظمة البث','أنظمة الشبكات','أنظمة التراسل','أنظمة جمع المعلومات'],e:'مثل البث الإذاعي والتلفزيوني الأرضي والفضائي.'},
+{s:'comm',c:1,q:'أنظمة الرصد الجوي مثال على:',o:['أنظمة جمع المعلومات','أنظمة البث','أنظمة الشبكات','أنظمة التراسل'],e:'تجمع المعلومات من مرسلات موزعة جغرافياً إلى مركز واحد.'},
+{s:'comm',c:1,q:'الإشارات التي تولدها الحواسيب وأجهزة القياس والرادارات تسمى:',o:['إشارات البيانات Data','الإشارات السمعية Audio','الإشارات المرئية Video','الإشارات المقروءة'],e:'إشارات البيانات تولدها الحواسيب وأجهزة القياس والتحكم والمستشعرات.'},
+{s:'comm',c:1,q:'من أمثلة الاتصالات اللاسلكية:',o:['الهاتف المحمول','الهاتف الأرضي','كابل الإنترنت','الألياف البصرية'],e:'اللاسلكية تنقل عبر الموجات وتسمح بحركة الأجهزة.'},
+
+/* ---------- الاتصالات · الفصل الثاني ---------- */
+{s:'comm',c:2,q:'البايت (Byte) الواحد يساوي:',o:['8 بت','4 بت','16 بت','1024 بت'],e:'1 Byte = 8 bits، وله 256 احتمالاً.'},
+{s:'comm',c:2,q:'قانون عرض الحزمة داخل الحاسوب:',o:['Bandwidth = Bus × Frequency','Bandwidth = Bus ÷ Frequency','Bandwidth = Bus + Frequency','Bandwidth = Frequency ÷ 8'],e:'عرض الحزمة = عرض نطاق المسارات × التردد.'},
+{s:'comm',c:2,q:'عرض المسارات 64 بت والتردد 800 MHz. عرض الحزمة:',o:['51200 Mbps','864 Mbps','12.5 Mbps','6400 Mbps'],e:'64 × 800 = 51200 Mbps.'},
+{s:'comm',c:2,q:'حجم عنوان IP:',o:['32 بت','8 بت','64 بت','16 بت'],e:'يكتب كأربع قيم عشرية حجم كل منها 8 بت.'},
+{s:'comm',c:2,q:'الشبكة التي تغطي مدينة بقطر بين 5 و 50 كيلومتراً:',o:['MAN','LAN','WAN','PAN'],e:'MAN شبكة المدينة: أكبر من LAN وأصغر من WAN.'},
+{s:'comm',c:2,q:'الشبكة التي تغطي مكاناً محدوداً مثل المنزل أو المكتب:',o:['LAN','WAN','MAN','الإنترنت'],e:'LAN الشبكة المحلية، كل مكوناتها بنفس المبنى.'},
+{s:'comm',c:2,q:'في طريقة CSMA/CD، عند حدوث التصادم تبث العقد:',o:['إشارة ازدحام (Jam)','البيانات مرة ثانية فوراً','إشارة ضوئية','لا شيء'],e:'تبث Jam ثم تنتظر وقتاً عشوائياً وتعيد المحاولة.'},
+{s:'comm',c:2,q:'الشبكة التي يجب إغلاق بدايتها ونهايتها بنهايات طرفية (Terminator):',o:['الخطية Bus','الحلقية Ring','النجمية Star','المختلطة Mesh'],e:'إذا انقطع السلك أو أزيلت النهايات تتوقف الشبكة الخطية.'},
+{s:'comm',c:2,q:'في الشبكة الحلقية، إذا توقف أحد الأجهزة:',o:['تتوقف الشبكة كلها','يتوقف ذلك الجهاز فقط','تجد البيانات مساراً آخر','لا يحدث شيء'],e:'كل جهاز يمرر الإشارة للي بعده، فتوقف جهاز يكسر الحلقة.'},
+{s:'comm',c:2,q:'الجهاز المركزي في الشبكة النجمية يسمى:',o:['المجمع HUB','الموجه Router','المكرر Repeater','الجسر Bridge'],e:'الـ HUB يعزل كل سلك عن الآخر، لكن توقفه يوقف الشبكة.'},
+{s:'comm',c:2,q:'الشبكة التي لو انقطع فيها قابلو تجد البيانات مساراً آخر:',o:['المختلطة Mesh','الخطية','الحلقية','النجمية'],e:'ميزتها استمرار تدفق البيانات، وعيبها الكلفة العالية.'},
+{s:'comm',c:2,q:'الشركات التي تجهز المستخدمين بخدمة الإنترنت تسمى:',o:['ISP','IANA','LAN','MAC'],e:'ISP = Internet Service Provider.'},
+{s:'comm',c:2,q:'المؤسسة المسؤولة عن تسجيل معرف الشبكة في عنوان IP:',o:['IANA','ISP','Cisco','Ethernet'],e:'Internet Assigned Numbers Authority.'},
+{s:'comm',c:2,q:'سرعة خدمة Dial-Up:',o:['56 kbps','56 Mbps','1 Gbps','10 Mbps'],e:'Dial-Up من أنواع Internet Connection بسرعة 56 kbps.'},
+
+/* ---------- الاتصالات · الفصل الثالث ---------- */
+{s:'comm',c:3,q:'الجهاز الذي يكبّر الإشارة ويرسلها إلى جميع الأجهزة:',o:['المجمع Hub','المبدل Switch','الموجه Router','الجسر Bridge'],e:'الـ Hub لا يعرف وجهة البيانات، أما الـ Switch فيرسلها للجهاز المقصود فقط.'},
+{s:'comm',c:3,q:'المجمعات التي لا تقوي الإشارة ولا تحتاج طاقة كهربائية:',o:['الخاملة Passive','النشطة Active','الهجينة Hybrid','المبدلات'],e:'الخاملة تعمل كنقاط اتصال فقط.'},
+{s:'comm',c:3,q:'أبسط أجهزة الربط، يعمل بالمستوى المادي ويزيد المسافة التي يمتد لها القابلو:',o:['مكرر الإشارة Repeater','الموجه Router','البوابة Gateway','الجسر Bridge'],e:'المكرر يكرر الإشارة ويتغلب على ضعفها مع طول القابلو.'},
+{s:'comm',c:3,q:'الجهاز الذي يربط شبكتي LAN ويحتوي ذاكرة وجدول توجيه:',o:['الجسر Bridge','المكرر Repeater','المجمع Hub','بطاقة الشبكة NIC'],e:'الجسر يحدد الوجهة الصحيحة ويقلل ازدحام الشبكة.'},
+{s:'comm',c:3,q:'الجسور الشفافة (Transparent) سريعة جداً لأنها:',o:['لا تستخدم عملية CRC','تستخدم الألياف','بدون ذاكرة','تعمل لاسلكياً'],e:'لا تتأكد من خلو البيانات من الأخطاء، فهي أسرع وأرخص.'},
+{s:'comm',c:3,q:'الجهاز الذي يبحث عن أفضل وأسرع مسار ويستخدم في شبكات WAN:',o:['الموجه Router','المجمع Hub','المكرر Repeater','الجسر المحلي'],e:'من أنواعه: Cisco و Belkin و Juniper.'},
+{s:'comm',c:3,q:'في القابلو المحوري، الطبقة الملفوفة من الأسلاك الشعرية تسمى:',o:['Shield','Core','Cladding','PVC'],e:'موصل نحاسي، عازل بلاستيكي، Shield، ثم غلاف PVC.'},
+{s:'comm',c:3,q:'في التسمية 10Base5، الرقم 10 يعني:',o:['معدل النقل','طول المقطع','عدد العقد','القطر'],e:'10 = معدل النقل، Base = آلية النقل، 5 = المسافة العظمى للمقطع.'},
+{s:'comm',c:3,q:'سبب برم الأسلاك في القابلوات المجدولة:',o:['الحماية من التداخلات الكهرومغناطيسية','زيادة الوزن','تقليل الكلفة فقط','زيادة القطر'],e:'الضوضاء على سلك تعكس الضوضاء على الآخر فيلغي أحدهما الآخر.'},
+{s:'comm',c:3,q:'القابلو المجدول بحماية معدنية وأكثر مقاومة للتشويش:',o:['STP','UTP','Coaxial','Fiber'],e:'STP = Shielded Twisted Pair، وأعلى كلفة من UTP.'},
+{s:'comm',c:3,q:'شرط حصول الانعكاس الداخلي الكلي في الليف الضوئي:',o:['معامل انكسار القلب أكبر من العاكس','معامل انكسار العاكس أكبر','تساوي المعاملين','وجود غطاء معدني'],e:'القلب Core معامل انكساره أكبر من الغلاف Cladding.'},
+{s:'comm',c:3,q:'مصدر الضوء في الألياف أحادية النمط (Single Mode):',o:['ثنائي الليزر LD','الثنائي الباعث للضوء LED','مصباح عادي','الأشعة فوق البنفسجية'],e:'أحادي النمط: ليزر LD، ومتعدد النمط: LED.'},
+{s:'comm',c:3,q:'العنوان الفيزيائي الفريد الذي يربطه المصنع ببطاقة الشبكة:',o:['MAC','IP','ISP','CRC'],e:'MAC = Media Access Control، ويفترض أن يكون مميزاً عالمياً.'},
+{s:'comm',c:3,q:'الأمر المستخدم لمعرفة عنوان MAC لحاسوبك:',o:['ipconfig /all','ping all','mac show','netstat'],e:'نكتب ipconfig /all فيظهر العنوان أمام Physical Address.'},
+{s:'comm',c:3,q:'الجهاز الذي يترجم البروتوكولات بين شبكتين مختلفتين مثل Ethernet و Token Ring:',o:['البوابة Gateway','المكرر Repeater','المجمع Hub','UTP'],e:'البوابة تعمل كنقطة وصول أو تترجم البروتوكولات.'},
+{s:'comm',c:3,q:'موصل بطاقة واجهة الشبكة NIC هو:',o:['RJ-45','USB-C','HDMI','VGA'],e:'RJ-45 موصل بطاقة الشبكة.'}
+];
+
+/* ===================== الحالة ===================== */
+const $ = id => document.getElementById(id);
+const TIME = 20, COUNT = 10;
+let subj = 'elec', chap = 0, game = null, timerId = 0, tLeft = TIME, soundOn = true;
+const SUBJ = {elec:'الكهرباء', comm:'الاتصالات'};
+const ORD = ['','الأول','الثاني','الثالث'];
+
+function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function show(id){ ['sStart','sPlay','sEnd'].forEach(s => $(s).classList.toggle('hidden', s!==id)); window.scrollTo(0,0); }
+function setAcc(){ document.documentElement.style.setProperty('--acc', subj==='elec' ? 'var(--elec)' : 'var(--comm)'); }
+
+/* أصوات بسيطة */
+let actx = null;
+function beep(f, d, type){ if(!soundOn) return; try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(); o.type=type||'sine'; o.frequency.value=f; g.gain.setValueAtTime(.12, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+d); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+d); }catch(e){} }
+function good(){ beep(660,.12); setTimeout(()=>beep(880,.18),110); }
+function bad(){ beep(200,.3,'square'); }
+
+/* ===================== البداية ===================== */
+function bestKey(){ return 'quizBest_' + subj; }
+function renderStart(){
+  setAcc();
+  $('bestV').textContent = store(bestKey()) || 0;
+  const counts = [0,1,2,3].map(c => Q.filter(x => x.s===subj && (!c || x.c===c)).length);
+  $('chap').innerHTML = [0,1,2,3].map(c =>
+    `<button class="chip ${chap===c?'on':''}" data-v="${c}">${c ? 'الفصل '+ORD[c] : '🎲 كل الفصول'}<small>${counts[c]} سؤال</small></button>`).join('');
+}
+$('subj').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; subj = b.dataset.v; document.querySelectorAll('#subj .chip').forEach(x => x.classList.toggle('on', x===b)); renderStart(); };
+$('chap').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; chap = +b.dataset.v; renderStart(); };
+$('nm').value = store('quizName') || '';
+$('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? '🔊' : '🔇'; };
+
+/* ===================== اللعب ===================== */
+function startGame(){
+  store('quizName', $('nm').value.trim());
+  const pool = Q.filter(x => x.s===subj && (!chap || x.c===chap));
+  game = { qs: shuffle(pool).slice(0, Math.min(COUNT, pool.length)), i:0, pts:0, streak:0, best:0, right:0, wrong:[], fifty:true };
+  $('fifty').disabled = false;
+  show('sPlay'); renderQ();
+}
+function renderQ(){
+  const g = game, it = g.qs[g.i];
+  $('qMeta').textContent = `سؤال ${g.i+1} من ${g.qs.length} · ${SUBJ[it.s]} · الفصل ${ORD[it.c]}`;
+  $('qText').textContent = it.q;
+  $('progBar').style.width = (g.i / g.qs.length * 100) + '%';
+  $('pts').textContent = g.pts; $('streakBox').textContent = '🔥 ' + g.streak;
+  const opts = shuffle(it.o.map((t,k) => ({t, ok:k===0})));
+  $('ans').innerHTML = opts.map((o,k) => `<button class="a" data-ok="${o.ok?1:0}"><b>${'أبجد'[k]}</b><span></span></button>`).join('');
+  [...$('ans').children].forEach((b,k) => b.querySelector('span').textContent = opts[k].t);
+  $('exp').classList.add('hidden'); $('next').classList.add('hidden');
+  $('fifty').disabled = !g.fifty;
+  startTimer();
+}
+function startTimer(){
+  clearInterval(timerId); tLeft = TIME; const bar = $('tBar'); bar.style.width='100%'; bar.style.background='var(--ok)';
+  const t0 = Date.now();
+  timerId = setInterval(() => {
+    tLeft = Math.max(0, TIME - (Date.now()-t0)/1000);
+    bar.style.width = (tLeft/TIME*100) + '%';
+    bar.style.background = tLeft < 5 ? 'var(--bad)' : tLeft < 10 ? 'var(--gold)' : 'var(--ok)';
+    if(tLeft <= 0){ clearInterval(timerId); answer(null); }
+  }, 100);
+}
+function popUp(txt, color){ const p=$('pop'); p.textContent=txt; p.style.color=color; p.classList.add('show'); setTimeout(()=>p.classList.remove('show'), 700); }
+function answer(btn){
+  clearInterval(timerId);
+  const g = game, it = g.qs[g.i], btns = [...$('ans').children];
+  if(btns[0].disabled) return;
+  btns.forEach(b => { b.disabled = true; if(b.dataset.ok==='1') b.classList.add('ok'); });
+  const correct = btn && btn.dataset.ok==='1';
+  const exp = $('exp');
+  if(correct){
+    g.streak++; g.best = Math.max(g.best, g.streak); g.right++;
+    const mult = g.streak>=5 ? 3 : g.streak>=3 ? 2 : 1;
+    const gain = (10 + Math.round(tLeft/2)) * mult;
+    g.pts += gain; good(); popUp('+' + gain + (mult>1 ? ' 🔥×'+mult : ''), 'var(--ok)');
+    exp.className = 'exp ok'; exp.innerHTML = '<b>✅ صح!</b> ';
+  }else{
+    g.streak = 0; bad();
+    if(btn) btn.classList.add('no');
+    $('qc').classList.remove('shake'); void $('qc').offsetWidth; $('qc').classList.add('shake');
+    g.wrong.push({q:it.q, r:it.o[0], w: btn ? btn.querySelector('span').textContent : '⏱️ خلص الوقت', e:it.e});
+    exp.className = 'exp no'; exp.innerHTML = btn ? '<b>❌ غلط.</b> ' : '<b>⏱️ خلص الوقت!</b> ';
+  }
+  exp.appendChild(document.createTextNode(it.e));
+  $('pts').textContent = g.pts; $('streakBox').textContent = '🔥 ' + g.streak;
+  $('fifty').disabled = true;
+  $('next').textContent = g.i+1 < g.qs.length ? 'السؤال التالي ←' : 'شوف النتيجة 🏁';
+  $('next').classList.remove('hidden');
+}
+$('ans').onclick = e => { const b = e.target.closest('.a'); if(b && !b.disabled) answer(b); };
+$('next').onclick = () => { game.i++; if(game.i < game.qs.length) renderQ(); else endGame(); };
+$('fifty').onclick = () => {
+  if(!game.fifty) return; game.fifty = false; $('fifty').disabled = true;
+  shuffle([...$('ans').children].filter(b => b.dataset.ok==='0')).slice(0,2).forEach(b => b.classList.add('gone'));
+};
+$('quit').onclick = () => { endGame(); };
+$('start').onclick = startGame;
+
+/* ===================== النهاية ===================== */
+function endGame(){
+  clearInterval(timerId);
+  const g = game, n = g.qs.length, pct = g.right / n;
+  const st = pct>=.9 ? 3 : pct>=.6 ? 2 : pct>=.3 ? 1 : 0;
+  $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3-st);
+  $('final').textContent = g.pts;
+  const nm = (store('quizName') || '').trim();
+  const msg = st===3 ? 'بطل! 🏆 مستواك ممتاز' : st===2 ? 'عاشت إيدك! 👏 قريب من القمة' : st===1 ? 'زين، بس راجع الملزمة شوية 📖' : 'لا تيأس! راجع الملزمة وارجع جرّب 💪';
+  $('endMsg').textContent = (nm ? nm + '، ' : '') + msg;
+  $('eRight').textContent = g.right; $('eWrong').textContent = n - g.right; $('eStreak').textContent = g.best;
+  const prev = +(store(bestKey()) || 0);
+  if(g.pts > prev){ store(bestKey(), g.pts); $('newBest').textContent = '🎉 رقم قياسي جديد!'; $('newBest').classList.remove('hidden'); }
+  else { $('newBest').textContent = '🏆 أفضل نتيجة: ' + prev; }
+  $('progBar').style.width = '100%';
+  const rev = $('rev'); rev.innerHTML = '';
+  g.wrong.forEach(w => {
+    const li = document.createElement('li');
+    li.innerHTML = '<b></b><br>جوابك: <span class="w"></span><br>الصحيح: <span class="r"></span><br><small></small>';
+    li.querySelector('b').textContent = w.q; li.querySelector('.w').textContent = w.w;
+    li.querySelector('.r').textContent = w.r; li.querySelector('small').textContent = w.e;
+    rev.appendChild(li);
+  });
+  $('revBox').classList.toggle('hidden', !g.wrong.length);
+  if(st>=2){ good(); setTimeout(good, 250); }
+  show('sEnd');
+}
+$('again').onclick = startGame;
+$('home').onclick = () => { renderStart(); show('sStart'); };
+
+/* فتح مباشر على مادة: quiz.html#comm */
+if(location.hash === '#comm') { subj = 'comm'; document.querySelectorAll('#subj .chip').forEach(x => x.classList.toggle('on', x.dataset.v==='comm')); }
+renderStart();
+</script>
+</body>
+</html>
