@@ -1,0 +1,618 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مختبر الكهرباء</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a workbench. Five tabs; each has a live circuit/diagram stage (left) and controls, readouts and short notes (right). Palette follows the printed handout: navy, teal, amber. */
+:root{
+  --bg:#F6F9FC; --surface:#FFFFFF; --surface2:#E7F1F5; --fg:#0B2545; --muted:#4A607A;
+  --line:#CFE0E8; --wire:#4A607A; --accent:#0B7285; --accent-fg:#FFFFFF; --amber:#F6B73C; --amber-ink:#7A5200;
+  --bad:#D9480F; --bad-soft:#FFF0E8; --good:#2B8A3E; --good-soft:#E8F6EC; --e:#1971C2;
+  --font:'Cairo',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#08162B; --surface:#0F2747; --surface2:#15355C; --fg:#EAF3FA; --muted:#9DB4CC;
+  --line:#234A73; --wire:#7FA3C7; --accent:#3BC9DB; --accent-fg:#08162B; --amber:#FFD166; --amber-ink:#FFD166;
+  --bad:#FF8A5C; --bad-soft:#3A2420; --good:#69DB7C; --good-soft:#143524; --e:#74C0FC; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08162B; --surface:#0F2747; --surface2:#15355C; --fg:#EAF3FA; --muted:#9DB4CC;
+  --line:#234A73; --wire:#7FA3C7; --accent:#3BC9DB; --accent-fg:#08162B; --amber:#FFD166; --amber-ink:#FFD166;
+  --bad:#FF8A5C; --bad-soft:#3A2420; --good:#69DB7C; --good-soft:#143524; --e:#74C0FC; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.7;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.25;font-weight:700;color:var(--accent);text-wrap:balance}
+.sub{color:var(--muted);font-size:15px}
+.chip{display:inline-block;background:var(--surface2);color:var(--accent);border-radius:8px;padding:1px 12px;font-weight:600;font-size:14px}
+.speed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.speed input{accent-color:var(--accent);width:110px}
+nav[role=tablist]{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+nav button{flex:0 0 auto;font:600 15px var(--font);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,.hit:focus-visible,.pal:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:780px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.stage svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl label,.lab-l{font-size:14px;color:var(--muted);font-weight:500}
+.row{display:flex;flex-direction:column;gap:2px}
+.row .top{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.row .top span:last-child{color:var(--accent);font-variant-numeric:tabular-nums;direction:ltr}
+.row .top span.hasnum{display:none}
+.numin{display:flex;align-items:center;gap:6px;direction:ltr}
+.numin input{width:92px;font:600 15px var(--font);color:var(--accent);background:var(--surface2);border:1.5px solid var(--line);border-radius:9px;padding:2px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.numin input:focus{border-color:var(--accent)}
+.numin small{color:var(--muted);font-weight:600}
+.vcust{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin-top:-4px}
+input[type=range]{accent-color:var(--accent);width:100%}
+select{font:500 15px var(--font);color:var(--fg);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.btn{font:600 15px var(--font);border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-fg);padding:6px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.warnb{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#0B2545}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:600 14px var(--font);padding:7px 10px;border:0;background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.msg{background:var(--surface2);border-radius:14px;padding:12px 14px;font-size:15px;min-height:76px}
+.msg.good{background:var(--good-soft)} .msg.bad{background:var(--bad-soft)}
+.msg b{color:var(--accent)} .msg.bad b{color:var(--bad)}
+.notes{font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.notes li{padding-inline-start:14px;position:relative}
+.notes li::before{content:"";position:absolute;inset-inline-start:0;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.notes b{color:var(--fg)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:var(--surface2);border-radius:12px;padding:6px 8px;text-align:center;font-size:13px;color:var(--muted);transition:background .2s}
+.trio b{display:block;font-size:20px;color:var(--fg);font-variant-numeric:tabular-nums;direction:ltr}
+.eq{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.9;background:var(--surface2);border-radius:12px;padding:8px 12px}
+.eq b{color:var(--accent)}
+.bar{height:12px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:6px;transition:width .25s}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+th{background:var(--accent);color:var(--accent-fg);font-weight:600}
+td.dir,th.dir{direction:ltr}
+tr.tot td{background:var(--surface2);font-weight:700}
+.big{font-size:clamp(28px,6vw,40px);font-weight:700;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+/* palette */
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.pal{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 12px var(--font);color:var(--muted);background:transparent;border:0;cursor:pointer;padding:2px;width:52px}
+.pal i{display:block;width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+.pal[aria-pressed=true] i{border-color:var(--fg);box-shadow:0 0 0 3px var(--amber)}
+.pal:disabled{opacity:.35;cursor:not-allowed}
+/* svg */
+.wire{stroke:var(--wire);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lbl{fill:var(--fg);font:600 14px var(--font);text-anchor:middle}
+.lbl.sm{font-size:12px;fill:var(--muted);font-weight:500}
+.lbl.ac{fill:var(--accent)}
+.part{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.cell{fill:var(--accent);stroke:var(--accent)}
+.celltx{fill:var(--accent-fg);font:700 13px var(--font);text-anchor:middle}
+.xmark{stroke:var(--bad);stroke-width:4;stroke-linecap:round;display:none}
+.dead .xmark{display:block}.dead .part{stroke:var(--bad)}.dead{opacity:.6}
+.clk{cursor:pointer}
+.edot{stroke:none}
+.glow{fill:var(--amber);pointer-events:none}
+.axis{stroke:var(--line);stroke-width:1.5}
+.curve{stroke:var(--accent);stroke-width:3.5;fill:none}
+.band{cursor:pointer}
+.band.act{stroke:var(--fg);stroke-width:3;stroke-dasharray:5 4}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+footer{margin-top:22px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <span class="chip">اساسيات الكهرباء والالكترونيك · الفصل الثاني</span>
+    <h1>مختبر الكهرباء</h1>
+    <div class="sub">غيّر القيم وشوف التيار شلون يتحرك، وشنو يصير للجهد والمقاومة.</div>
+  </div>
+  <label class="speed">السرعة <input id="spd" type="range" min="0.5" max="2.5" step="0.1" value="1" aria-label="سرعة الحركة"></label>
+</header>
+
+<nav role="tablist" aria-label="اقسام المختبر">
+  <button role="tab" id="t-circuit" aria-selected="true" aria-controls="p-circuit">الدائرة وقانون اوم</button>
+  <button role="tab" id="t-cells" aria-selected="false" aria-controls="p-cells">توصيل الاعمدة</button>
+  <button role="tab" id="t-res" aria-selected="false" aria-controls="p-res">توالي وتوازي المقاومات</button>
+  <button role="tab" id="t-color" aria-selected="false" aria-controls="p-color">شفرة الالوان</button>
+  <button role="tab" id="t-special" aria-selected="false" aria-controls="p-special">المقاومات الخاصة</button>
+</nav>
+
+<!-- 1. Circuit + Ohm -->
+<section id="p-circuit" role="tabpanel" aria-labelledby="t-circuit">
+ <div class="lab">
+  <div class="card stage"><svg id="a-svg" viewBox="0 0 600 380" role="img" aria-label="دائرة كهربائية بسيطة: بطارية ومفتاح ومصباح"><g id="a-w"></g><g id="a-f"></g><g id="a-p"></g></svg></div>
+  <div class="side">
+   <div class="ctl"><button class="btn" id="a-sw" aria-pressed="true">المفتاح: مغلق</button></div>
+   <div><div class="lab-l">فرق جهد البطارية (V)</div><div class="seg" id="a-v" role="group" aria-label="فرق الجهد"></div><label class="vcust">او اكتب اي قيمة: <span class="numin"><input id="a-vc" type="number" min="0.1" step="any" value="9" inputmode="decimal" aria-label="فرق الجهد بالفولت"><small>V</small></span></label></div>
+   <div class="row"><div class="top"><span>مقاومة المصباح (R)</span><span id="a-rv">20 Ω</span></div><input id="a-r" type="range" min="2" max="50" step="1" value="20" aria-label="مقاومة المصباح بالاوم"></div>
+   <div class="trio"><div id="a-cv">V<b id="a-vn">9 V</b></div><div id="a-ci">I<b id="a-in">0.45 A</b></div><div id="a-cr">R<b id="a-rn">20 Ω</b></div></div>
+   <div class="eq" id="a-eq"></div>
+   <div><div class="lab-l">سطوع المصباح</div><div class="bar"><i id="a-bar" style="width:0"></i></div></div>
+   <div class="msg" id="a-msg" aria-live="polite"></div>
+   <ul class="notes"><li><b>التيار الاصطلاحي (I)</b> يخرج من القطب الموجب، بينما <b>الالكترونات</b> تتحرك بالعكس من السالب.</li><li><b>I = V ÷ R</b>: زيد الجهد يزيد التيار، وزيد المقاومة يقل.</li></ul>
+  </div>
+ </div>
+</section>
+
+<!-- 2. Cells -->
+<section id="p-cells" role="tabpanel" aria-labelledby="t-cells" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="b-svg" viewBox="0 0 600 380" role="img" aria-label="توصيل الاعمدة على التوالي والتوازي والمختلط"><g id="b-w"></g><g id="b-f"></g><g id="b-p"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="b-pre" role="group" aria-label="نوع التوصيل"><button data-p="s" aria-pressed="false">توالي</button><button data-p="p" aria-pressed="false">توازي</button><button data-p="m" aria-pressed="true">مختلط</button></div>
+   <div class="row"><div class="top"><span>مجموعات على التوالي</span><span id="b-mv">2</span></div><input id="b-m" type="range" min="1" max="4" step="1" value="2" aria-label="عدد المجموعات على التوالي"></div>
+   <div class="row"><div class="top"><span>اعمدة بالتوازي في كل مجموعة</span><span id="b-kv">2</span></div><input id="b-k" type="range" min="1" max="3" step="1" value="2" aria-label="عدد الاعمدة على التوازي"></div>
+   <div class="trio"><div>الفولتية<b id="b-V">3 V</b></div><div>السعة<b id="b-C">4 Ah</b></div><div>التشغيل<b id="b-T">13 h</b></div></div>
+   <div class="eq" id="b-eq"></div>
+   <div class="msg" id="b-msg" aria-live="polite"></div>
+   <ul class="notes"><li><b>التوالي يزيد الفولتية.</b> <b>التوازي يزيد السعة</b> (مدة التشغيل) والفولتية ثابتة.</li><li>قيم توضيحية: كل عمود 1.5 V وسعته 2 Ah، والمصباح 15 Ω.</li></ul>
+  </div>
+ </div>
+</section>
+
+<!-- 3. Resistors -->
+<section id="p-res" role="tabpanel" aria-labelledby="t-res" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="c-svg" viewBox="0 0 600 380" role="img" aria-label="ثلاث مقاومات على التوالي او التوازي"><g id="c-w"></g><g id="c-f"></g><g id="c-p"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="c-mode" role="group" aria-label="نوع الربط"><button data-m="s" aria-pressed="false">توالي</button><button data-m="p" aria-pressed="true">توازي</button></div>
+   <div class="row"><div class="top"><span>الجهد V</span><span id="c-vv">18 V</span></div><input id="c-v" type="range" min="3" max="24" step="1" value="18" aria-label="الجهد"></div>
+   <div class="row"><div class="top"><span>R1</span><span id="c-r1v">6 Ω</span></div><input id="c-r1" type="range" min="1" max="30" step="1" value="6" aria-label="المقاومة الاولى"></div>
+   <div class="row"><div class="top"><span>R2</span><span id="c-r2v">9 Ω</span></div><input id="c-r2" type="range" min="1" max="30" step="1" value="9" aria-label="المقاومة الثانية"></div>
+   <div class="row"><div class="top"><span>R3</span><span id="c-r3v">18 Ω</span></div><input id="c-r3" type="range" min="1" max="30" step="1" value="18" aria-label="المقاومة الثالثة"></div>
+   <div class="ctl"><button class="btn ghost" id="c-ex1">مثال 1 (توازي)</button><button class="btn ghost" id="c-ex3">مثال 3 (توالي)</button></div>
+   <table><thead><tr><th></th><th class="dir">R (Ω)</th><th class="dir">V (V)</th><th class="dir">I (A)</th></tr></thead><tbody id="c-tb"></tbody></table>
+   <div class="msg" id="c-msg" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. Colour code -->
+<section id="p-color" role="tabpanel" aria-labelledby="t-color" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="d-svg" viewBox="0 0 600 300" role="img" aria-label="مقاومة بحلقات الالوان"><g id="d-w"></g></svg></div>
+  <div class="side">
+   <div class="lab-l" id="d-hint">اضغط على حلقة ثم اختار لونها:</div>
+   <div class="palette" id="d-pal" role="group" aria-label="الالوان"></div>
+   <div class="big" id="d-big"></div>
+   <div class="msg" id="d-msg" aria-live="polite"></div>
+   <div class="ctl"><button class="btn" id="d-quiz">اختبرني</button><button class="btn ghost" id="d-free" hidden>رجوع للتجربة الحرة</button></div>
+   <div class="ctl" id="d-ans"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5. Special resistors -->
+<section id="p-special" role="tabpanel" aria-labelledby="t-special" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="e-svg" viewBox="0 0 600 380" role="img" aria-label="منحنى تغير المقاومة"><g id="e-w"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="e-type" role="group" aria-label="نوع المقاومة">
+     <button data-t="var" aria-pressed="true">متغيرة</button><button data-t="ldr" aria-pressed="false">LDR</button><button data-t="ntc" aria-pressed="false">NTC</button><button data-t="ptc" aria-pressed="false">PTC</button><button data-t="vdr" aria-pressed="false">VDR</button>
+   </div>
+   <div class="row"><div class="top"><span id="e-xl">الدوران</span><span id="e-xv"></span></div><input id="e-x" type="range" min="0" max="100" step="1" value="50" aria-label="العامل المؤثر"></div>
+   <div class="big" id="e-big"></div>
+   <div class="msg" id="e-msg" aria-live="polite"></div>
+   <ul class="notes"><li>المنحنيات <b>توضيحية</b> لشكل التغير وليست لقطعة معينة.</li></ul>
+  </div>
+ </div>
+</section>
+
+<footer><span>اعداد: م. مجتبى فلاح حسن العلي</span><span>مدرسة ايليا المهنية</span></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var speed=1;
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs){e.setAttribute(k,attrs[k])}if(parent)parent.appendChild(e);return e}
+function say(box,html,tone){box.className='msg '+(tone||'');box.innerHTML=html}
+function setPressed(box,attr,val){$$('button',box).forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===val))})}
+function num(v,d){d=d===undefined?2:d;var s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toString();return s}
+function fmtR(r){if(!isFinite(r))return '∞';if(r>=1e6)return num(r/1e6)+' MΩ';if(r>=1e3)return num(r/1e3)+' kΩ';return num(r,r<10?2:1)+' Ω'}
+$('#spd').addEventListener('input',function(e){speed=parseFloat(e.target.value)});
+
+/* ===== flow (electrons) ===== */
+function Flow(layer){
+  var items=[];
+  function posAt(it,d){var k=0,s=it.segs;while(k<s.length-1&&d>s[k]){d-=s[k];k++}var f=s[k]?Math.min(d/s[k],1):1,p=it.o.pts;return[p[k][0]+(p[k+1][0]-p[k][0])*f,p[k][1]+(p[k+1][1]-p[k][1])*f]}
+  return{
+    set:function(list){
+      layer.innerHTML='';
+      items=list.map(function(o){
+        var segs=[],total=0,i,dots=[];
+        for(i=1;i<o.pts.length;i++){var l=Math.hypot(o.pts[i][0]-o.pts[i-1][0],o.pts[i][1]-o.pts[i-1][1]);segs.push(l);total+=l}
+        for(i=0;i<o.count;i++){var c=el('circle',{r:o.r||4.5,'class':'edot'},layer);c.style.fill=o.color||'var(--e)';dots.push(c)}
+        return{o:o,segs:segs,total:total,dots:dots,off:Math.random()*30}
+      })
+    },
+    tick:function(dt){
+      items.forEach(function(it){
+        if(!it.total)return;
+        it.off=(it.off+Math.min(it.o.speed,320)*speed*dt*(reduce?.5:1))%it.total;
+        it.dots.forEach(function(c,k){var d=(it.off+k*it.total/it.dots.length)%it.total,p=posAt(it,d);c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1])})
+      })
+    }
+  }
+}
+var ticks={},rafId=0,lastT=0,activeTab='';
+function loop(t){
+  var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
+  if(ticks[activeTab])ticks[activeTab](dt);
+  rafId=requestAnimationFrame(loop)
+}
+
+/* ===== tabs ===== */
+var tabs=['circuit','cells','res','color','special'];
+function showTab(name,push){
+  if(tabs.indexOf(name)<0)name='circuit';
+  tabs.forEach(function(t){var on=t===name;$('#p-'+t).hidden=!on;$('#t-'+t).setAttribute('aria-selected',String(on))});
+  activeTab=name;lastT=0;
+  if(push&&location.hash!=='#'+name){try{history.replaceState(null,'','#'+name)}catch(e){location.hash=name}}
+}
+tabs.forEach(function(t){$('#t-'+t).addEventListener('click',function(){showTab(t,true)})});
+window.addEventListener('hashchange',function(){showTab(location.hash.slice(1),false)});
+
+/* resistor symbol */
+function resistor(parent,x,y,label,val,cls){
+  var g=el('g',{'class':'clk '+(cls||''),transform:'translate('+x+','+y+')'},parent);
+  el('rect',{x:-32,y:-13,width:64,height:26,rx:4,'class':'part'},g);
+  var t=el('text',{y:5,'class':'lbl'},g);t.textContent=val;
+  var l=el('text',{y:-20,'class':'lbl ac'},g);l.textContent=label;
+  el('path',{d:'M-22 -9L22 9M22 -9L-22 9','class':'xmark'},g);
+  return g}
+function bulb(parent,x,y,r){
+  var g=el('g',{},parent);
+  var glow=el('circle',{cx:x,cy:y,r:r+22,'class':'glow',opacity:0},g);
+  el('circle',{cx:x,cy:y,r:r,'class':'part'},g);
+  el('path',{d:'M'+(x-r*.7)+' '+(y+r*.7)+'L'+(x+r*.7)+' '+(y-r*.7)+'M'+(x+r*.7)+' '+(y+r*.7)+'L'+(x-r*.7)+' '+(y-r*.7),stroke:'var(--fg)','stroke-width':2.5,'stroke-linecap':'round'},g);
+  return glow}
+function battSym(parent,x,y,vlabel){ /* vertical cell, + on top */
+  el('line',{x1:x,y1:y-25,x2:x,y2:y-18,'class':'wire'},parent);
+  el('line',{x1:x-20,y1:y-18,x2:x+20,y2:y-18,stroke:'var(--fg)','stroke-width':4,'stroke-linecap':'round'},parent);
+  el('line',{x1:x-11,y1:y-2,x2:x+11,y2:y-2,stroke:'var(--fg)','stroke-width':6,'stroke-linecap':'round'},parent);
+  el('line',{x1:x,y1:y-2,x2:x,y2:y+25,'class':'wire'},parent);
+  var p=el('text',{x:x+32,y:y-14,'class':'lbl ac'},parent);p.textContent='+';
+  var m=el('text',{x:x+32,y:y+6,'class':'lbl ac'},parent);m.textContent='−';
+  var v=el('text',{x:x-34,y:y-6,'class':'lbl'},parent);v.textContent=vlabel;return v}
+
+/* ===================== 1. CIRCUIT + OHM ===================== */
+(function(){
+  var W=$('#a-w'),FL=new Flow($('#a-f')),P=$('#a-p');
+  var V=9,R=20,closed=true,glow,vtxt,arm,swg;
+  var volts=[1.5,3,4.5,6,9,12];
+  var vbox=$('#a-v');
+  volts.forEach(function(v){var b=document.createElement('button');b.textContent=v+' V';b.setAttribute('data-v',v);vbox.appendChild(b)});
+  function build(){
+    W.innerHTML='';P.innerHTML='';
+    el('path',{d:'M90 165V80H250',   'class':'wire'},W);
+    el('path',{d:'M350 80H510V164','class':'wire'},W);
+    el('path',{d:'M510 216V310H90V215','class':'wire'},W);
+    vtxt=battSym(W,90,190,V+' V');
+    glow=bulb(W,510,190,26);
+    var bl=el('text',{x:560,y:196,'class':'lbl'},W);bl.textContent='مصباح';bl.setAttribute('text-anchor','middle');
+    /* switch */
+    swg=el('g',{'class':'clk',tabindex:0,role:'button','aria-label':'المفتاح'},W);
+    el('rect',{x:240,y:30,width:120,height:80,fill:'transparent'},swg);
+    arm=el('line',{x1:250,y1:80,x2:350,y2:80,stroke:'var(--fg)','stroke-width':5,'stroke-linecap':'round'},swg);
+    el('circle',{cx:250,cy:80,r:6,fill:'var(--fg)'},swg);el('circle',{cx:350,cy:80,r:6,fill:'var(--fg)'},swg);
+    var st=el('text',{x:300,y:52,'class':'lbl'},swg);st.textContent='مفتاح (SW)';
+    swg.addEventListener('click',toggle);swg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+    /* conventional current arrows */
+    var a1=el('path',{d:'M158 71L176 80L158 89Z',fill:'var(--amber)'},W);
+    var a2=el('path',{d:'M542 190L550 208L534 208Z',fill:'var(--amber)'},W);
+    el('path',{d:'M330 301L312 310L330 319Z',fill:'var(--amber)'},W);
+    var it=el('text',{x:166,y:116,'class':'lbl'},W);it.style.fill='var(--amber-ink)';it.textContent='اتجاه التيار (I)';
+    var et=el('text',{x:300,y:345,'class':'lbl sm'},W);et.textContent='النقاط الزرقاء: الالكترونات تتحرك بعكس اتجاه التيار';
+    a2.remove();
+  }
+  function setArm(){
+    arm.setAttribute('x2',closed?350:334);arm.setAttribute('y2',closed?80:50);
+    var b=$('#a-sw');b.setAttribute('aria-pressed',String(closed));b.textContent='المفتاح: '+(closed?'مغلق':'مفتوح')
+  }
+  function toggle(){closed=!closed;update()}
+  function update(){
+    setArm();
+    var I=closed?V/R:0;
+    vtxt.textContent=num(V)+' V';
+    $('#a-vn').textContent=num(V)+' V';$('#a-in').textContent=num(I)+' A';$('#a-rn').textContent=num(R)+' Ω';$('#a-rv').textContent=R+' Ω';
+    $('#a-eq').innerHTML=closed?'I = V ÷ R = '+num(V)+' ÷ '+num(R)+' = <b>'+num(I)+' A</b>':'I = <b>0 A</b> (الدائرة مفتوحة)';
+    var P=V*V/R,b=closed?Math.min(1,P/12):0;
+    glow.setAttribute('opacity',(b*.85).toFixed(2));$('#a-bar').style.width=(b*100)+'%';
+    var pts=[[90,188],[90,310],[510,310],[510,216],[510,164],[510,80],[350,80],[250,80],[90,80],[90,165]];
+    FL.set(closed?[{pts:pts,count:16,speed:Math.min(220,30+I*90)}]:[]);
+    if(!closed)say($('#a-msg'),'المفتاح <b>مفتوح</b>: ما كو مسار مغلق فما يمر تيار ويطفى المصباح. اغلق المفتاح لتكمل الدائرة.','bad');
+    else say($('#a-msg'),'الدائرة <b>مغلقة</b>: يمر تيار قيمته <b>'+num(I)+' A</b> فيضيء المصباح. جرب تغيّر الجهد او المقاومة وشوف السطوع.','good')
+  }
+  vbox.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;V=parseFloat(b.getAttribute('data-v'));setPressed(vbox,'data-v',String(V));$('#a-vc').value=V;update()});
+  $('#a-vc').addEventListener('input',function(e){var v=parseFloat(e.target.value);if(!(v>0))return;V=v;setPressed(vbox,'data-v',String(V));update()});
+  $('#a-r').addEventListener('input',function(e){R=+e.target.value;update()});
+  $('#a-sw').addEventListener('click',toggle);
+  ticks.circuit=function(dt){FL.tick(dt)};
+  setPressed(vbox,'data-v',String(V));build();update();
+})();
+
+/* ===================== 2. CELLS ===================== */
+(function(){
+  var W=$('#b-w'),FL=new Flow($('#b-f')),m=2,k=2,glow;
+  function build(){
+    W.innerHTML='';
+    var cw=64,gap=30,gw=cw+2*18,total=m*gw+(m-1)*gap,x0=40,ys=[];
+    var cy=190,sp=48;
+    for(var i=0;i<k;i++)ys.push(cy+(i-(k-1)/2)*sp);
+    var xL=x0,xR=x0+total;
+    for(var g=0;g<m;g++){
+      var gx=x0+g*(gw+gap),lb=gx,rb=gx+gw,cx=gx+gw/2;
+      el('line',{x1:lb,y1:ys[0],x2:lb,y2:ys[k-1],'class':'wire'},W);
+      el('line',{x1:rb,y1:ys[0],x2:rb,y2:ys[k-1],'class':'wire'},W);
+      ys.forEach(function(y){
+        el('line',{x1:lb,y1:y,x2:cx-cw/2,y2:y,'class':'wire'},W);
+        el('line',{x1:cx+cw/2,y1:y,x2:rb,y2:y,'class':'wire'},W);
+        el('rect',{x:cx-cw/2,y:y-15,width:cw,height:30,rx:6,'class':'cell'},W);
+        var t=el('text',{x:cx,y:y+5,'class':'celltx'},W);t.textContent='1.5 V';
+        var p=el('text',{x:cx+cw/2-9,y:y-19,'class':'lbl ac'},W);p.textContent='+';
+        var mm=el('text',{x:cx-cw/2+9,y:y-19,'class':'lbl ac'},W);mm.textContent='−';
+      });
+      if(g<m-1)el('line',{x1:rb,y1:cy,x2:rb+gap,y2:cy,'class':'wire'},W);
+    }
+    var bx=Math.max(530,xR+70);
+    var topY=Math.min(100,ys[0]-40),botY=Math.max(300,ys[k-1]+50);
+    el('path',{d:'M'+xR+' '+cy+'V'+topY+'H'+bx+'V164','class':'wire'},W);
+    el('path',{d:'M'+xL+' '+cy+'V'+botY+'H'+bx+'V216','class':'wire'},W);
+    glow=bulb(W,bx,190,26);
+    var bl=el('text',{x:bx,y:topY-8,'class':'lbl sm'},W);bl.textContent='مصباح 15 Ω';
+    var tp=el('text',{x:xR+14,y:topY+18,'class':'lbl ac'},W);tp.textContent='+';
+    var tm=el('text',{x:xL-14,y:botY-8,'class':'lbl ac'},W);tm.textContent='−';
+    var path=[[xL,cy],[xL,botY],[bx,botY],[bx,216],[bx,164],[bx,topY],[xR,topY],[xR,cy]];
+    var s=Math.min(1,580/(bx+50),370/(botY+10));W.setAttribute('transform','scale('+s+')');$('#b-f').setAttribute('transform','scale('+s+')');
+    return {path:path}
+  }
+  function update(){
+    var o=build(),V=1.5*m,Cap=2*k,I=V/15,T=Cap/I;
+    $('#b-mv').textContent=m;$('#b-kv').textContent=k;
+    $('#b-V').textContent=num(V)+' V';$('#b-C').textContent=Cap+' Ah';$('#b-T').textContent=num(T,1)+' h';
+    $('#b-eq').innerHTML='V = '+m+' × 1.5 = <b>'+num(V)+' V</b><br>سعة = '+k+' × 2 = <b>'+Cap+' Ah</b><br>I = V ÷ R = '+num(V)+' ÷ 15 = '+num(I)+' A<br>مدة التشغيل = '+Cap+' ÷ '+num(I)+' ≈ <b>'+num(T,1)+' h</b>';
+    glow.setAttribute('opacity',(Math.min(1,V/6)*.85).toFixed(2));
+    FL.set([{pts:o.path,count:14,speed:30+I*130}]);
+    var kind=k===1&&m>1?'توالي':m===1&&k>1?'توازي':m>1&&k>1?'مختلط':'عمود واحد';
+    setPressed($('#b-pre'),'data-p',kind==='توالي'?'s':kind==='توازي'?'p':kind==='مختلط'?'m':'');
+    var txt={'توالي':'<b>توالي:</b> الفولتية تتجمع ('+num(V)+' V) بس السعة نفس العمود الواحد، فالبطارية تفرغ اسرع.','توازي':'<b>توازي:</b> الفولتية ثابتة (1.5 V) لكن السعة تتضاعف ('+Cap+' Ah) فيدوم التشغيل اكثر. شرطه تماثل الاعمدة بالفولتية والمقاومة الداخلية.','مختلط':'<b>مختلط:</b> '+m+' مجموعات توالي، وبكل مجموعة '+k+' اعمدة توازي: فولتية اعلى ('+num(V)+' V) وسعة اكبر ('+Cap+' Ah). ومثال الكتاب مجموعتان بكل واحدة عمودان = 3 V.','عمود واحد':'عمود واحد 1.5 V. زيد المجموعات او الاعمدة وشوف الفرق.'};
+    say($('#b-msg'),txt[kind],kind==='عمود واحد'?'':'good')
+  }
+  $('#b-m').addEventListener('input',function(e){m=+e.target.value;update()});
+  $('#b-k').addEventListener('input',function(e){k=+e.target.value;update()});
+  $('#b-pre').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.getAttribute('data-p');if(p==='s'){m=3;k=1}else if(p==='p'){m=1;k=3}else{m=2;k=2}$('#b-m').value=m;$('#b-k').value=k;update()});
+  ticks.cells=function(dt){FL.tick(dt)};
+  update();
+})();
+
+/* ===================== 3. RESISTORS ===================== */
+(function(){
+  var W=$('#c-w'),FL=new Flow($('#c-f')),mode='p',V=18,R=[6,9,18],open=new Set();
+  var sV=$('#c-v'),sR=[$('#c-r1'),$('#c-r2'),$('#c-r3')];
+  function calc(){
+    var Vk=[0,0,0],Ik=[0,0,0],Rt,It;
+    if(mode==='s'){
+      Rt=R[0]+R[1]+R[2];
+      if(open.size){It=0;Rt=Infinity}else{It=V/Rt;Vk=R.map(function(r){return It*r})}
+      Ik=[It,It,It];if(open.size)Ik=[0,0,0];
+    }else{
+      var g=0;R.forEach(function(r,i){if(!open.has(i)){g+=1/r;Ik[i]=V/r;Vk[i]=V}});
+      It=Ik[0]+Ik[1]+Ik[2];Rt=g?1/g:Infinity;
+    }
+    return{Vk:Vk,Ik:Ik,Rt:Rt,It:It}
+  }
+  function render(){
+    W.innerHTML='';
+    var c=calc(),i;
+    var bat=battSym(W,70,190,V+' V');
+    if(mode==='s'){
+      el('path',{d:'M70 165V60H530V350H70V215','class':'wire'},W);
+      [190,310,430].forEach(function(x,k){
+        var g=resistor(W,x,60,'R'+(k+1),R[k]+' Ω',open.has(k)?'dead':'');
+        g.addEventListener('click',function(){tog(k)});
+        var t=el('text',{x:x,y:96,'class':'lbl sm'},W);t.textContent='V = '+num(c.Vk[k])+' V';
+        var u=el('text',{x:x,y:114,'class':'lbl sm'},W);u.textContent='I = '+num(c.Ik[k])+' A';
+      });
+      var pts=[[70,190],[70,350],[530,350],[530,60],[70,60],[70,165]];
+      FL.set(c.It>0?[{pts:pts,count:18,speed:30+c.It*60}]:[]);
+    }else{
+      el('path',{d:'M70 165V60H170V270','class':'wire'},W);
+      el('path',{d:'M70 215V350H480V110','class':'wire'},W);
+      var ys=[110,190,270],fl=[];
+      ys.forEach(function(y,k){
+        el('line',{x1:170,y1:y,x2:480,y2:y,'class':'wire'},W);
+        var g=resistor(W,325,y,'R'+(k+1),R[k]+' Ω',open.has(k)?'dead':'');
+        g.addEventListener('click',function(){tog(k)});
+        var t=el('text',{x:325,y:y+32,'class':'lbl sm'},W);t.textContent='V = '+num(c.Vk[k])+' V · I = '+num(c.Ik[k])+' A';
+        if(c.Ik[k]>0){
+          var cnt=Math.max(3,Math.round(c.Ik[k]/Math.max(c.It,.01)*14));
+          fl.push({pts:[[70,190],[70,350],[480,350],[480,y],[170,y],[170,60],[70,60],[70,165]],count:cnt,speed:30+c.Ik[k]*35});
+        }
+      });
+      FL.set(fl);
+    }
+    var tb=$('#c-tb');tb.innerHTML='';
+    for(i=0;i<3;i++){var tr=document.createElement('tr');tr.innerHTML='<td>R'+(i+1)+(open.has(i)?' (مفتوحة)':'')+'</td><td class="dir">'+R[i]+'</td><td class="dir">'+num(c.Vk[i])+'</td><td class="dir">'+num(c.Ik[i])+'</td>';tb.appendChild(tr)}
+    var tr2=document.createElement('tr');tr2.className='tot';tr2.innerHTML='<td>الكلي</td><td class="dir">'+(isFinite(c.Rt)?num(c.Rt):'∞')+'</td><td class="dir">'+V+'</td><td class="dir">'+num(c.It)+'</td>';tb.appendChild(tr2);
+    ['','1','2','3'].forEach(function(){});
+    $('#c-vv').textContent=V+' V';$('#c-r1v').textContent=R[0]+' Ω';$('#c-r2v').textContent=R[1]+' Ω';$('#c-r3v').textContent=R[2]+' Ω';
+    var m;
+    if(mode==='s'){
+      m=open.size?'احدى المقاومات مفتوحة: <b>الدائرة انقطعت</b> فما يمر تيار بأي مقاومة. هذا حال التوالي: مسار واحد.':
+        '<b>توالي:</b> التيار ثابت <b>'+num(c.It)+' A</b> بكل المقاومات، والجهد يتوزع. R<sub>T</sub> = '+R.join(' + ')+' = <b>'+num(c.Rt)+' Ω</b>.'
+    }else{
+      m=open.size===3?'كل الفروع مفتوحة فما يمر تيار.':open.size?'فرع مفتوح لكن <b>باقي الفروع تشتغل</b> بنفس الجهد. هذا حال التوازي.':
+        '<b>توازي:</b> الجهد ثابت <b>'+V+' V</b> على كل مقاومة، والتيار يتوزع: I<sub>T</sub> = <b>'+num(c.It)+' A</b>. R<sub>T</sub> = <b>'+num(c.Rt)+' Ω</b> اصغر من اصغر مقاومة.'
+    }
+    say($('#c-msg'),m+'<br><span style="font-size:13px;color:var(--muted)">اضغط على اي مقاومة لقطعها وشوف الفرق.</span>',open.size?'bad':'good')
+  }
+  function tog(k){if(open.has(k))open.delete(k);else open.add(k);render()}
+  $('#c-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.getAttribute('data-m');open=new Set();setPressed($('#c-mode'),'data-m',mode);render()});
+  sV.addEventListener('input',function(e){V=+e.target.value;render()});
+  sR.forEach(function(s,i){s.addEventListener('input',function(e){R[i]=+e.target.value;render()})});
+  function preset(m,v,r){mode=m;V=v;R=r.slice();open=new Set();sV.value=v;sR.forEach(function(s,i){s.value=R[i]});setPressed($('#c-mode'),'data-m',mode);render()}
+  $('#c-ex1').addEventListener('click',function(){preset('p',18,[6,9,18])});
+  $('#c-ex3').addEventListener('click',function(){preset('s',18,[4,2,3])});
+  ticks.res=function(dt){FL.tick(dt)};
+  render();
+})();
+
+/* ===================== 4. COLOUR CODE ===================== */
+(function(){
+  var W=$('#d-w'),pal=$('#d-pal');
+  var C=[['اسود','#1A1A1A'],['بني','#8B4513'],['احمر','#E03131'],['برتقالي','#F08C00'],['اصفر','#F2C811'],['اخضر','#2F9E44'],['ازرق','#1971C2'],['بنفسجي','#7048E8'],['رمادي','#868E96'],['ابيض','#F8F9FA']];
+  var T={gold:['ذهبي','#D4A017',5],silver:['فضي','#C0C0C0',10]};
+  var st={b:[2,5,3,'silver'],act:0,quiz:false,ans:null};
+  var labels=['الرقم الاول','الرقم الثاني','المضاعف','التفاوت'];
+  var bx=[200,255,310,410];
+  function val(b){return(10*b[0]+b[1])*Math.pow(10,b[2])}
+  function tolOf(b){return T[b[3]][2]}
+  function draw(){
+    W.innerHTML='';
+    el('line',{x1:30,y1:140,x2:570,y2:140,stroke:'var(--wire)','stroke-width':6,'stroke-linecap':'round'},W);
+    el('rect',{x:150,y:90,width:320,height:100,rx:44,fill:'#E4CFA3',stroke:'var(--fg)','stroke-width':2.5},W);
+    st.b.forEach(function(c,i){
+      var col=i<3?C[c][1]:T[c][1];
+      var r=el('rect',{x:bx[i]-13,y:91,width:26,height:98,fill:col,stroke:'var(--fg)','stroke-width':1.5,'class':'band'+(st.act===i&&!st.quiz?' act':''),tabindex:st.quiz?-1:0,role:'button','aria-label':labels[i]},W);
+      r.addEventListener('click',function(){if(st.quiz)return;st.act=i;draw();palette()});
+      r.addEventListener('keydown',function(e){if(!st.quiz&&(e.key==='Enter'||e.key===' ')){e.preventDefault();st.act=i;draw();palette()}});
+      var t=el('text',{x:bx[i],y:226,'class':'lbl'+(st.act===i&&!st.quiz?' ac':' sm')},W);t.textContent=labels[i];
+      var n=el('text',{x:bx[i],y:246,'class':'lbl sm'},W);n.textContent=i<3?(i<2?c:'×'+Math.pow(10,c).toLocaleString('en-US')):'±'+T[c][2]+'%';
+    });
+  }
+  function palette(){
+    pal.innerHTML='';
+    var i=st.act,list;
+    if(i<2)list=C.map(function(c,k){return{k:k,n:c[0],h:c[1]}});
+    else if(i===2)list=C.slice(0,7).map(function(c,k){return{k:k,n:c[0],h:c[1]}});
+    else list=['gold','silver'].map(function(k){return{k:k,n:T[k][0],h:T[k][1]}});
+    list.forEach(function(o){
+      var b=document.createElement('button');b.className='pal';b.type='button';
+      b.setAttribute('aria-pressed',String(st.b[i]===o.k));b.disabled=st.quiz;
+      b.innerHTML='<i style="background:'+o.h+'"></i>'+o.n+(i<2?' '+o.k:'');
+      b.addEventListener('click',function(){st.b[i]=o.k;draw();palette();result()});
+      pal.appendChild(b)
+    });
+    $('#d-hint').textContent=st.quiz?'اقرأ الحلقات واختار القيمة الصحيحة:':'اختار لون: '+labels[i];
+  }
+  function result(){
+    var b=st.b,v=val(b);
+    if(st.quiz){$('#d-big').textContent='؟';return}
+    $('#d-big').textContent=fmtR(v)+' ± '+tolOf(b)+'%';
+    say($('#d-msg'),'<b>'+C[b[0]][0]+'</b> = '+b[0]+'، <b>'+C[b[1]][0]+'</b> = '+b[1]+'، <b>'+C[b[2]][0]+'</b> = ×'+Math.pow(10,b[2]).toLocaleString('en-US')+'، <b>'+T[b[3]][0]+'</b> = تفاوت '+tolOf(b)+'%.<br><span dir="ltr" style="display:block;text-align:left">('+b[0]+''+b[1]+') × 10<sup>'+b[2]+'</sup> = '+v.toLocaleString('en-US')+' Ω</span>')
+  }
+  function quiz(){
+    st.quiz=true;st.ans=null;
+    st.b=[1+Math.floor(Math.random()*9),Math.floor(Math.random()*10),Math.floor(Math.random()*6),Math.random()<.5?'gold':'silver'];
+    var right=val(st.b),opts=[right],tries=0;
+    while(opts.length<3&&tries++<50){
+      var alt=[(Math.random()<.5?st.b[0]:1+Math.floor(Math.random()*9)),(Math.random()<.5?st.b[1]:Math.floor(Math.random()*10)),Math.max(0,Math.min(6,st.b[2]+(Math.random()<.5?-1:1)))];
+      var v=(10*alt[0]+alt[1])*Math.pow(10,alt[2]);
+      if(opts.indexOf(v)<0)opts.push(v)
+    }
+    opts.sort(function(){return Math.random()-.5});
+    var box=$('#d-ans');box.innerHTML='';
+    opts.forEach(function(o){var b=document.createElement('button');b.className='btn ghost';b.textContent=fmtR(o);b.addEventListener('click',function(){
+      $$('button',box).forEach(function(x){x.disabled=true});
+      if(o===right){say($('#d-msg'),'<b>صح!</b> القيمة '+fmtR(right)+' ± '+tolOf(st.b)+'%.','good')}
+      else{say($('#d-msg'),'<b>مو صحيح.</b> الصحيح <b>'+fmtR(right)+'</b>: ('+st.b[0]+''+st.b[1]+') × 10<sup>'+st.b[2]+'</sup>.','bad')}
+      $('#d-big').textContent=fmtR(right)+' ± '+tolOf(st.b)+'%';
+    });box.appendChild(b)});
+    $('#d-free').hidden=false;$('#d-quiz').textContent='سؤال ثاني';
+    say($('#d-msg'),'شنو قيمة هذي المقاومة؟ الحلقتان الاولى والثانية رقمان، والثالثة المضاعف، والاخيرة التفاوت.');
+    draw();palette();result()
+  }
+  function free(){st.quiz=false;st.b=[2,5,3,'silver'];st.act=0;$('#d-ans').innerHTML='';$('#d-free').hidden=true;$('#d-quiz').textContent='اختبرني';draw();palette();result()}
+  $('#d-quiz').addEventListener('click',quiz);$('#d-free').addEventListener('click',free);
+  draw();palette();result();
+})();
+
+/* ===================== 5. SPECIAL RESISTORS ===================== */
+(function(){
+  var W=$('#e-w'),type='var',x=50;
+  var DEF={
+    'var':{xl:'زاوية الدوران',u:'%',log:false,f:function(x){return 10000*x/100},msg:'<b>المقاومة المتغيرة:</b> تتغير قيمتها بتحريك ذراع او دوران عمود، مثل مقاومة التحكم بالصوت.'},
+    ldr:{xl:'شدة الضوء',u:'%',log:true,f:function(x){return 200000*Math.exp(-Math.log(100)*x/100)},msg:'<b>الضوئية LDR:</b> تتغير قيمتها بتغير شدة الضوء الساقط عليها: كلما زاد الضوء قلت المقاومة.'},
+    ntc:{xl:'الحرارة',u:'°C',log:true,f:function(x){return 10000*Math.exp(3950*(1/(x+273.15)-1/298.15))},msg:'<b>NTC:</b> معامل حراري <b>سالب</b>، تقل مقاومتها بارتفاع الحرارة.'},
+    ptc:{xl:'الحرارة',u:'°C',log:true,f:function(x){return 100+4900/(1+Math.exp(-(x-60)/6))},msg:'<b>PTC:</b> معامل حراري <b>موجب</b>، تزداد مقاومتها بارتفاع الحرارة.'},
+    vdr:{xl:'الجهد المسلط',u:' V',log:true,f:function(x){return 1e6/(1+Math.pow(x/40,6)*1e4)},msg:'<b>الجهدية VDR:</b> تتغير قيمتها بتغير الجهد المسلط عليها: عند جهد معين تهبط مقاومتها بشدة.'}
+  };
+  function draw(){
+    W.innerHTML='';
+    var d=DEF[type],px0=80,px1=560,py0=40,py1=250,i,pts=[],lo=Infinity,hi=-Infinity;
+    for(i=0;i<=100;i++){var r=d.f(i);if(r<lo)lo=r;if(r>hi)hi=r}
+    function Y(r){var t=d.log?(Math.log(r)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(r-lo)/(hi-lo||1);return py1-t*(py1-py0)}
+    function X(v){return px0+v/100*(px1-px0)}
+    el('line',{x1:px0,y1:py1,x2:px1,y2:py1,'class':'axis'},W);el('line',{x1:px0,y1:py0-10,x2:px0,y2:py1,'class':'axis'},W);
+    for(i=0;i<=100;i++)pts.push(X(i)+','+Y(d.f(i)));
+    el('polyline',{points:pts.join(' '),'class':'curve'},W);
+    var xt=el('text',{x:(px0+px1)/2,y:py1+30,'class':'lbl sm'},W);xt.textContent=d.xl+(d.u.trim()?' ('+d.u.trim()+')':'');
+    var yt=el('text',{x:px0+4,y:py0-16,'class':'lbl sm'},W);yt.textContent='R'+(d.log?' (مقياس لوغاريتمي)':'');yt.setAttribute('text-anchor','start');
+    var r=d.f(x),cx=X(x),cy=Y(r);
+    el('line',{x1:cx,y1:py1,x2:cx,y2:cy,stroke:'var(--amber)','stroke-width':2,'stroke-dasharray':'5 5'},W);
+    el('circle',{cx:cx,cy:cy,r:8,fill:'var(--amber)',stroke:'var(--fg)','stroke-width':2},W);
+    /* lamp in series with R, 6 V source, lamp 30 ohm */
+    var I=6/(r+30),b=Math.min(1,I/(6/30)),lx=300,ly=335;
+    el('rect',{x:150,y:ly-14,width:64,height:28,rx:4,'class':'part'},W);
+    var t1=el('text',{x:182,y:ly+5,'class':'lbl'},W);t1.textContent=fmtR(r);
+    el('line',{x1:214,y1:ly,x2:lx-24,y2:ly,'class':'wire'},W);
+    var g=bulb(W,lx,ly,22);g.setAttribute('opacity',(b*.85).toFixed(2));
+    el('line',{x1:lx+22,y1:ly,x2:420,y2:ly,'class':'wire'},W);
+    var t2=el('text',{x:450,y:ly+5,'class':'lbl sm'},W);t2.textContent='6 V';
+    var t3=el('text',{x:182,y:ly-24,'class':'lbl sm'},W);t3.textContent='المقاومة';
+    var t4=el('text',{x:lx,y:ly-34,'class':'lbl sm'},W);t4.textContent='مصباح 30 Ω بالتوالي';
+    $('#e-xl').textContent=d.xl;$('#e-xv').textContent=x+d.u;$('#e-big').textContent='R = '+fmtR(r);
+    say($('#e-msg'),d.msg+'<br><span style="font-size:13px;color:var(--muted)">سطوع المصباح يتبع التيار المار بالمقاومة.</span>')
+  }
+  $('#e-type').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;type=b.getAttribute('data-t');setPressed($('#e-type'),'data-t',type);draw()});
+  $('#e-x').addEventListener('input',function(e){x=+e.target.value;draw()});
+  draw();
+})();
+
+
+/* typed values for every slider */
+(function(){
+  var LIM={'b-m':[1,10],'b-k':[1,6],'e-x':[0,100],'spd':[0.1,5]};
+  $$('input[type=range]').forEach(function(sl){
+    if(sl.id==='spd')return;
+    var row=sl.closest('.row');if(!row)return;
+    var top=row.querySelector('.top'),span=top.querySelector('span:last-child');
+    var unit=(span.textContent.match(/[A-Za-zΩ°%]+.*$/)||[''])[0].trim();
+    if(sl.id==='e-x')unit='';
+    var wrap=document.createElement('span');wrap.className='numin';
+    var inp=document.createElement('input');inp.type='number';inp.step='any';inp.inputMode='decimal';inp.value=sl.value;
+    inp.setAttribute('aria-label',sl.getAttribute('aria-label')+' (اكتب القيمة)');
+    var lim=LIM[sl.id];if(lim){inp.min=lim[0];inp.max=lim[1];inp.step=(sl.id==='b-m'||sl.id==='b-k')?1:'any'}else inp.min=0.1;
+    wrap.appendChild(inp);if(unit){var u=document.createElement('small');u.textContent=unit;wrap.appendChild(u)}
+    span.classList.add('hasnum');top.appendChild(wrap);
+    inp.addEventListener('input',function(){
+      var v=parseFloat(inp.value);if(isNaN(v))return;
+      if(lim){v=Math.max(lim[0],Math.min(lim[1],v));if(sl.id==='b-m'||sl.id==='b-k')v=Math.round(v)}else if(!(v>0))return;
+      if(v>+sl.max)sl.max=v;if(v<+sl.min)sl.min=v;
+      if(Math.abs(v/(+sl.step||1)-Math.round(v/(+sl.step||1)))>1e-9)sl.step='any';
+      sl.value=v;sl.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    inp.addEventListener('blur',function(){inp.value=sl.value});
+    (function sync(){if(document.activeElement!==inp&&inp.value!==sl.value)inp.value=sl.value;requestAnimationFrame(sync)})();
+  });
+  var note=document.createElement('div');note.className='hint';note.textContent='تكدر تحرك المؤشر او تكتب اي قيمة بالمربع.';
+  $$('.side').forEach(function(sd){var r=sd.querySelector('.row');if(r)sd.insertBefore(note.cloneNode(true),r)});
+})();
+
+showTab(location.hash.slice(1)||'circuit',false);
+rafId=requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>
