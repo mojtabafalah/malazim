@@ -1,6 +1,6 @@
 // خدمة بسيطة حتى يكدر الموبايل يثبت التطبيق، وتحفظ واجهة التطبيق
-const CACHE = 'malazim-v1';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'malazim-v2';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
