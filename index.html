@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملازم الأستاذ مجتبى العلياوي</title>
+<meta name="description" content="ملازم الكهرباء والاتصالات — إعداد م. مجتبى فلاح حسن العلي">
+<meta name="theme-color" content="#1c2333">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ملازمي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#1c2333;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#f4f6fb}
+  iframe{border:0;width:100%;height:100%;display:block}
+  #splash{position:fixed;inset:0;background:#1c2333;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5;transition:opacity .4s}
+  #splash img{width:96px;height:96px;border-radius:22px}
+  #splash b{font-size:18px}
+  #splash small{opacity:.7}
+  #inst{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1c2333;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:14px 16px;z-index:10;display:none;font-size:14px;line-height:1.7}
+  #inst .row{display:flex;align-items:center;gap:10px}
+  #inst img{width:44px;height:44px;border-radius:10px}
+  #inst b{font-size:15px}
+  #inst .btns{display:flex;gap:8px;margin-top:10px}
+  #inst button{flex:1;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+  #go{background:#e8891c;color:#fff}
+  #later{background:#eef1f6;color:#1c2333}
+  .ios{display:none}
+  .shr{display:inline-block;border:1.5px solid #2563eb;border-radius:4px;width:16px;height:18px;vertical-align:middle;position:relative;margin:0 2px}
+  .shr:after{content:"↑";position:absolute;top:-9px;left:2px;color:#2563eb;font-weight:900}
+</style>
+</head>
+<body>
+<div id="app"><iframe id="f" title="ملازم الأستاذ مجتبى العلياوي" allow="fullscreen"></iframe></div>
+
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <b>ملازم الأستاذ مجتبى العلياوي</b>
+  <small>جاري التحميل…</small>
+</div>
+
+<div id="inst">
+  <div class="row">
+    <img src="icon-192.png" alt="">
+    <div><b>ثبّت «ملازمي» على موبايلك</b><br>يصير مثل التطبيقات ويفتح بضغطة وحدة.</div>
+  </div>
+  <div class="ios" id="iosTip">
+    بالآيفون: اضغط زر المشاركة <span class="shr"></span> بأسفل Safari، وبعدين اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.
+  </div>
+  <div class="btns">
+    <button id="go">تثبيت التطبيق</button>
+    <button id="later">بعدين</button>
+  </div>
+</div>
+
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycby6IdLoklUWC_IszqlBGOQk9H_ijUAiWZfI1RJMb6HjHJLdd2XgodlqeLAtuinUImpy/exec';
+  var f = document.getElementById('f');
+  f.onload = function(){ var s=document.getElementById('splash'); s.style.opacity=0; setTimeout(function(){s.remove()},400); };
+  f.src = APP_URL;
+  setTimeout(function(){ var s=document.getElementById('splash'); if(s){s.style.opacity=0; setTimeout(function(){s.remove()},400);} }, 8000);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inst = document.getElementById('inst'), go = document.getElementById('go');
+  var deferred = null;
+  function snoozed(){ try{ return Date.now() < +localStorage.getItem('instLater'); }catch(e){ return false; } }
+  document.getElementById('later').onclick = function(){
+    inst.style.display='none';
+    try{ localStorage.setItem('instLater', Date.now() + 3*86400000); }catch(e){}
+  };
+
+  if (!standalone && !snoozed()) {
+    if (isIOS) {
+      document.getElementById('iosTip').style.display='block';
+      go.textContent = 'فهمت';
+      go.onclick = function(){ inst.style.display='none'; };
+      setTimeout(function(){ inst.style.display='block'; }, 1500);
+    } else {
+      window.addEventListener('beforeinstallprompt', function(e){
+        e.preventDefault(); deferred = e; inst.style.display='block';
+      });
+      go.onclick = function(){
+        if (!deferred) { inst.style.display='none'; return; }
+        deferred.prompt();
+        deferred.userChoice.then(function(){ deferred = null; inst.style.display='none'; });
+      };
+    }
+  }
+  window.addEventListener('appinstalled', function(){ inst.style.display='none'; });
+</script>
+</body>
+</html>
