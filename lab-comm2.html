@@ -1,0 +1,738 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مختبر الشبكات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a lab bench. Header, five tabs, and per tab a live stage (left) with controls, a running commentary and short notes (right). */
+:root{
+  --bg:#FBFAFF; --surface:#FFFFFF; --surface2:#F1EEFC; --fg:#1B1340; --muted:#5B5675;
+  --line:#D9D0F5; --link:#B3A6E8; --violet:#5B3CC4; --violet-fg:#FFFFFF;
+  --coral:#E8553A; --coral-soft:#FFF1ED; --mint:#0E9F7A; --mint-soft:#E6F8F1; --warn:#B3321A;
+  --font:'IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#130E2E; --surface:#1D1642; --surface2:#2A2160; --fg:#F1EEFC; --muted:#B7AEDD;
+  --line:#3B2F82; --link:#6A5BC0; --violet:#A18CFF; --violet-fg:#130E2E;
+  --coral:#FF7A59; --coral-soft:#3A1E2C; --mint:#2DD4A7; --mint-soft:#12342F; --warn:#FF8F73; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#130E2E; --surface:#1D1642; --surface2:#2A2160; --fg:#F1EEFC; --muted:#B7AEDD;
+  --line:#3B2F82; --link:#6A5BC0; --violet:#A18CFF; --violet-fg:#130E2E;
+  --coral:#FF7A59; --coral-soft:#3A1E2C; --mint:#2DD4A7; --mint-soft:#12342F; --warn:#FF8F73; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.7;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.2;font-weight:700;color:var(--violet);text-wrap:balance}
+.sub{color:var(--muted);font-size:15px;margin-top:2px}
+.chip{background:var(--surface2);color:var(--violet);border-radius:8px;padding:2px 12px;font-weight:600;font-size:14px}
+.speed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.speed input{accent-color:var(--violet);width:110px}
+nav[role=tablist]{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+nav button{flex:0 0 auto;font:600 15px var(--font);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--violet);color:var(--violet-fg);border-color:var(--violet)}
+button:focus-visible,select:focus-visible,input:focus-visible,.hit:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:780px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.stage svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl label{font-size:14px;color:var(--muted);font-weight:500}
+select{font:500 15px var(--font);color:var(--fg);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.btn{font:600 15px var(--font);border-radius:10px;border:1.5px solid var(--violet);background:var(--violet);color:var(--violet-fg);padding:7px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--violet)}
+.btn.warnb{border-color:var(--coral);color:var(--coral);background:transparent}
+.btn[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:600 14px var(--font);padding:7px 12px;border:0;background:var(--surface);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--violet);color:var(--violet-fg)}
+.msg{background:var(--surface2);border-radius:14px;padding:12px 14px;font-size:15px;min-height:76px}
+.msg.good{background:var(--mint-soft)} .msg.bad{background:var(--coral-soft)} .msg.warn{background:var(--coral-soft)}
+.msg b{color:var(--violet)}
+.notes{font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.notes li{padding-inline-start:14px;position:relative}
+.notes li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--violet)}
+.notes b{color:var(--fg)}
+h2{font-size:17px;margin:0 0 4px}
+/* svg */
+.link{stroke:var(--link);stroke-width:3;fill:none}
+.link.bb{stroke-width:7;stroke-linecap:round}
+.link.cut{stroke:var(--coral);stroke-dasharray:7 7}
+.hit{stroke:transparent;stroke-width:22;fill:none;cursor:default}
+.failmode .hit{cursor:pointer}
+.lbl{fill:var(--fg);font:600 13px var(--font);text-anchor:middle}
+.lbl.sm{font-size:12px;fill:var(--muted);font-weight:500}
+.pc-body{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.pc-screen{fill:var(--surface2)}
+.pc-base{fill:var(--fg)}
+.xmark{stroke:var(--coral);stroke-width:4;stroke-linecap:round;display:none}
+.dead .xmark{display:block}.dead{opacity:.6}.dead .pc-body,.dead .box{stroke:var(--coral)}
+.node.ok .pc-body,.node.ok .box{stroke:var(--mint);stroke-width:4}
+.node.sel .pc-body{stroke:var(--violet);stroke-width:4}
+.node.to .pc-body{stroke:var(--mint);stroke-width:4}
+.failmode .node{cursor:pointer}
+.box{fill:var(--violet);stroke:var(--violet);stroke-width:2.5}
+.boxl{fill:var(--violet-fg);font:700 13px var(--font);text-anchor:middle}
+.soft{fill:var(--surface2);stroke:var(--fg);stroke-width:2.5}
+.zone{fill:var(--surface2);stroke:var(--line);stroke-width:2;stroke-dasharray:6 6;opacity:.7}
+.zone.on{stroke:var(--violet);opacity:1;stroke-dasharray:none}
+.pkt{stroke:var(--surface);stroke-width:2}
+.bang{stroke:var(--coral);stroke-width:5;stroke-linecap:round;fill:none;animation:fade 1.8s forwards}
+@keyframes fade{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.bang{transform-box:fill-box;transform-origin:center}
+.boom{fill:var(--coral);opacity:.9;animation:boom 1s forwards}
+@keyframes boom{from{r:6;opacity:.95}to{r:46;opacity:0}}
+.badge{fill:var(--coral);font:700 13px var(--font);text-anchor:middle}
+@media (prefers-reduced-motion:reduce){.bang,.boom{animation-duration:.01s}}
+/* steps */
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px;background:var(--surface)}
+ol.steps li::before{content:counter(s);flex:0 0 24px;height:24px;border-radius:8px;background:var(--surface2);color:var(--violet);display:grid;place-items:center;font-weight:700;font-size:13px}
+ol.steps li.on{border-color:var(--violet);background:var(--surface2);font-weight:600}
+ol.steps li.on::before{background:var(--violet);color:var(--violet-fg)}
+ol.steps li.bad.on{border-color:var(--coral);background:var(--coral-soft)}
+ol.steps li.bad.on::before{background:var(--coral);color:#fff}
+/* bandwidth */
+.big{font-size:clamp(30px,6vw,46px);font-weight:700;color:var(--violet);line-height:1.1;font-variant-numeric:tabular-nums}
+.eq{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.9;background:var(--surface);border-radius:12px;padding:8px 12px}
+canvas{display:block;width:100%;height:210px;border-radius:12px;background:var(--surface2)}
+input[type=range]{accent-color:var(--violet);width:100%}
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.units div{background:var(--surface2);border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--muted)}
+.units b{display:block;font-size:19px;color:var(--fg);font-variant-numeric:tabular-nums;direction:ltr}
+.bar{height:12px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:6px;transition:width .35s}
+footer{margin-top:22px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <span class="chip">الفصل الثاني · مبادئ الاتصالات والشبكات</span>
+    <h1>مختبر الشبكات</h1>
+    <div class="sub">اضغط وشوف الرسالة شلون تمر بين الاجهزة، وشنو يصير لو انقطع كابل او تعطل جهاز.</div>
+  </div>
+  <label class="speed">السرعة <input id="spd" type="range" min="0.5" max="2.5" step="0.1" value="1" aria-label="سرعة الحركة"></label>
+</header>
+
+<nav role="tablist" aria-label="اقسام المختبر">
+  <button role="tab" id="t-topology" aria-selected="true" aria-controls="p-topology">التصاميم الهندسية</button>
+  <button role="tab" id="t-client" aria-selected="false" aria-controls="p-client">خادم - زبون / ند للند</button>
+  <button role="tab" id="t-csma" aria-selected="false" aria-controls="p-csma">CSMA/CD والتصادم</button>
+  <button role="tab" id="t-bandwidth" aria-selected="false" aria-controls="p-bandwidth">عرض الحزمة</button>
+  <button role="tab" id="t-scale" aria-selected="false" aria-controls="p-scale">LAN · MAN · WAN</button>
+</nav>
+
+<!-- 1. Topologies -->
+<section id="p-topology" role="tabpanel" aria-labelledby="t-topology">
+ <div class="lab">
+  <div class="card stage" id="tstage"><svg id="tsvg" viewBox="0 0 600 380" role="img" aria-label="مخطط الشبكة التفاعلي"><g id="tl"></g><g id="tn"></g><g id="tp"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="ttype" role="group" aria-label="نوع التصميم">
+     <button data-t="bus" aria-pressed="true">خطية</button><button data-t="ring" aria-pressed="false">حلقية</button><button data-t="star" aria-pressed="false">نجمية</button><button data-t="mesh" aria-pressed="false">مختلطة</button>
+   </div>
+   <div class="ctl"><label for="tfrom">من</label><select id="tfrom"></select><label for="tto">الى</label><select id="tto"></select><button class="btn" id="tsend">ارسل رسالة</button></div>
+   <div class="ctl"><button class="btn warnb" id="tfail" aria-pressed="false">وضع الاعطال</button><button class="btn ghost" id="treset">اصلح الكل</button></div>
+   <div class="msg" id="tmsg" aria-live="polite"></div>
+   <ul class="notes" id="tnotes"></ul>
+  </div>
+ </div>
+</section>
+
+<!-- 2. Client/server vs P2P -->
+<section id="p-client" role="tabpanel" aria-labelledby="t-client" hidden>
+ <div class="lab">
+  <div class="card stage" id="cstage"><svg id="csvg" viewBox="0 0 600 380" role="img" aria-label="شبكة خادم زبون او ند للند"><g id="cl"></g><g id="cn"></g><g id="cp"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="cmodel" role="group" aria-label="نوع الشبكة">
+     <button data-m="cs" aria-pressed="true">الخادم - الزبون</button><button data-m="p2p" aria-pressed="false">الند للند</button>
+   </div>
+   <div class="ctl"><label for="cfrom">الجهاز</label><select id="cfrom"></select><span id="cto-wrap" hidden><label for="cto">الهدف</label> <select id="cto"></select></span></div>
+   <div class="ctl"><button class="btn" id="cfile">اطلب ملف</button><button class="btn" id="cprint">اطبع</button><button class="btn" id="cbak">نسخ احتياطي</button></div>
+   <div class="ctl"><button class="btn warnb" id="ckill" aria-pressed="false">عطّل</button></div>
+   <div class="msg" id="cmsg" aria-live="polite"></div>
+   <ul class="notes" id="cnotes"></ul>
+  </div>
+ </div>
+</section>
+
+<!-- 3. CSMA/CD -->
+<section id="p-csma" role="tabpanel" aria-labelledby="t-csma" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="ssvg" viewBox="0 0 600 300" role="img" aria-label="اربع محطات على ناقل مشترك"><g id="sl"></g><g id="sn"></g><g id="sp"></g></svg></div>
+  <div class="side">
+   <div class="ctl"><span style="font-size:14px;color:var(--muted)">ارسال عادي:</span><button class="btn" data-s="0">A</button><button class="btn" data-s="1">B</button><button class="btn" data-s="2">C</button><button class="btn" data-s="3">D</button></div>
+   <div class="ctl"><label for="sa">بنفس اللحظة</label><select id="sa"></select><select id="sb"></select><button class="btn warnb" id="scol">تصادم</button></div>
+   <ol class="steps" id="ssteps">
+     <li>يسمع الخط: هل هو فاضي؟</li><li>يرسل البيانات</li><li class="bad">يكشف التصادم</li><li class="bad">يبث اشارة تشويش (Jam)</li><li>ينتظر وقتا عشوائيا</li><li>يعيد المحاولة</li>
+   </ol>
+   <div class="msg" id="smsg" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. Bandwidth -->
+<section id="p-bandwidth" role="tabpanel" aria-labelledby="t-bandwidth" hidden>
+ <div class="lab">
+  <div class="card stage"><canvas id="bcv" aria-label="ممرات البتات في الناقل"></canvas>
+    <div style="margin-top:10px"><div style="font-size:13px;color:var(--muted)">مقارنة بأعلى قيمة في المختبر (128 بت × 1000 MHz)</div><div class="bar"><i id="bbar" style="width:0"></i></div></div></div>
+  <div class="side">
+   <div><h2>عرض الناقل (بت)</h2><div class="seg" id="bbus" role="group" aria-label="عرض الناقل"></div></div>
+   <div><h2>التردد: <span id="bfv" style="font-variant-numeric:tabular-nums">800</span> MHz</h2><input id="bf" type="range" min="100" max="1000" step="50" value="800" aria-label="التردد بالميغاهرتز"></div>
+   <div class="ctl"><button class="btn ghost" id="bq5">سؤال 5: 32 × 800</button><button class="btn ghost" id="bq13">سؤال 13: 128 × 400</button></div>
+   <div class="eq" id="beq"></div>
+   <div class="big" id="bbig" dir="ltr" style="text-align:right"></div>
+   <div class="units" id="bunits"></div>
+   <ul class="notes"><li><b>عرض الحزمة = عرض الناقل × التردد.</b> كل دورة ساعة تمر دفعة بتات بعدد عرض الناقل.</li><li>كل <b>8 بت = 1 بايت</b>، فنقسم Mbps على 8 حتى نطلع MBps.</li></ul>
+  </div>
+ </div>
+</section>
+
+<!-- 5. Scale -->
+<section id="p-scale" role="tabpanel" aria-labelledby="t-scale" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="zsvg" viewBox="0 0 600 380" role="img" aria-label="رحلة رسالة عبر LAN و MAN و WAN"><g id="zl"></g><g id="zn"></g><g id="zp"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="zsc" role="group" aria-label="المدى">
+     <button data-z="lan" aria-pressed="true">LAN</button><button data-z="man" aria-pressed="false">MAN</button><button data-z="wan" aria-pressed="false">WAN</button>
+   </div>
+   <div class="ctl"><button class="btn" id="zsend">ارسل رسالة</button></div>
+   <div class="msg" id="zmsg" aria-live="polite"></div>
+   <ul class="notes" id="znotes"></ul>
+  </div>
+ </div>
+</section>
+
+<footer><span>اعداد: م. مجتبى فلاح حسن العلي</span><span>مدرسة ايليا المهنية</span></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var speed=1;
+function V(){return 230*speed*(reduce?2.5:1)}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs){e.setAttribute(k,attrs[k])}if(parent)parent.appendChild(e);return e}
+function runner(){var id=0;return{next:function(){return ++id},ok:function(i){return i===id},cancel:function(){id++}}}
+function sleep(ms,ok){return new Promise(function(r){setTimeout(function(){r(ok?ok():true)},ms/(speed*(reduce?2:1)))})}
+function travel(layer,pts,opt,ok){
+  opt=opt||{};
+  return new Promise(function(res){
+    var segs=[],total=0,i;
+    for(i=1;i<pts.length;i++){var l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(l);total+=l}
+    if(!total){res(true);return}
+    var g=el('g',{},layer),c=el('circle',{r:opt.r||8,'class':'pkt',cx:pts[0][0],cy:pts[0][1]},g);
+    c.style.fill=opt.color||'var(--coral)';
+    if(opt.op)g.style.opacity=opt.op;
+    var d=0,last=null;
+    function pos(dd){var k=0;while(k<segs.length-1&&dd>segs[k]){dd-=segs[k];k++}var f=segs[k]?Math.min(dd/segs[k],1):1;return[pts[k][0]+(pts[k+1][0]-pts[k][0])*f,pts[k][1]+(pts[k+1][1]-pts[k][1])*f]}
+    function step(t){
+      if(ok&&!ok()){g.remove();res(false);return}
+      if(last===null)last=t;
+      d+=Math.max(0,t-last)/1000*V();last=t;
+      if(d>=total){g.remove();res(true);return}
+      var p=pos(d);c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);
+      requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+}
+function say(box,html,tone){box.className='msg '+(tone||'');box.innerHTML=html}
+function bang(layer,p){var g=el('g',{'class':'bang'},layer);el('path',{d:'M'+(p[0]-13)+' '+(p[1]-13)+'L'+(p[0]+13)+' '+(p[1]+13)+'M'+(p[0]+13)+' '+(p[1]-13)+'L'+(p[0]-13)+' '+(p[1]+13)},g);setTimeout(function(){g.remove()},1900)}
+function flash(node){if(!node)return;node.classList.add('ok');setTimeout(function(){node.classList.remove('ok')},1100)}
+function mid(a,b,f){f=f===undefined?.5:f;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function pc(parent,x,y,label){
+  var g=el('g',{'class':'node',transform:'translate('+x+','+y+')'},parent);
+  el('rect',{x:-22,y:-16,width:44,height:30,rx:6,'class':'pc-body'},g);
+  el('rect',{x:-17,y:-11,width:34,height:20,rx:3,'class':'pc-screen'},g);
+  el('rect',{x:-8,y:14,width:16,height:5,rx:2,'class':'pc-base'},g);
+  var t=el('text',{y:36,'class':'lbl'},g);t.textContent=label;
+  el('path',{d:'M-14 -9L14 7M14 -9L-14 7','class':'xmark'},g);
+  return g}
+function boxNode(parent,x,y,w,h,label,labelBelow){
+  var g=el('g',{'class':'node',transform:'translate('+x+','+y+')'},parent);
+  el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:9,'class':'box'},g);
+  var t=el('text',{y:5,'class':'boxl'},g);t.textContent=label;
+  if(labelBelow){var u=el('text',{y:h/2+17,'class':'lbl'},g);u.textContent=labelBelow}
+  el('path',{d:'M-12 -10L12 10M12 -10L-12 10','class':'xmark'},g);
+  return g}
+function server(parent,x,y,label){
+  var g=el('g',{'class':'node',transform:'translate('+x+','+y+')'},parent);
+  el('rect',{x:-26,y:-34,width:52,height:68,rx:8,'class':'box'},g);
+  [-20,-6,8].forEach(function(yy){el('rect',{x:-18,y:yy,width:36,height:9,rx:3,fill:'var(--violet-fg)',opacity:.85},g)});
+  el('circle',{cx:12,cy:-15.5,r:2.2,fill:'var(--mint)'},g);
+  var t=el('text',{y:52,'class':'lbl'},g);t.textContent=label;
+  el('path',{d:'M-16 -22L16 22M16 -22L-16 22','class':'xmark'},g);
+  return g}
+function printer(parent,x,y,label){
+  var g=el('g',{'class':'node',transform:'translate('+x+','+y+')'},parent);
+  el('rect',{x:-22,y:-8,width:44,height:22,rx:5,'class':'soft'},g);
+  el('rect',{x:-13,y:-20,width:26,height:13,rx:2,fill:'var(--surface)',stroke:'var(--fg)','stroke-width':2.5},g);
+  el('rect',{x:-13,y:8,width:26,height:10,rx:2,fill:'var(--surface)',stroke:'var(--fg)','stroke-width':2},g);
+  var t=el('text',{y:36,'class':'lbl'},g);t.textContent=label;
+  el('path',{d:'M-14 -9L14 11M14 -9L-14 11','class':'xmark'},g);
+  return g}
+function disk(parent,x,y,label){
+  var g=el('g',{'class':'node',transform:'translate('+x+','+y+')'},parent);
+  el('path',{d:'M-20 -12v24a20 7 0 0 0 40 0v-24','class':'soft'},g);
+  el('ellipse',{cx:0,cy:-12,rx:20,ry:7,'class':'soft'},g);
+  var t=el('text',{y:36,'class':'lbl'},g);t.textContent=label;
+  el('path',{d:'M-14 -8L14 14M14 -8L-14 14','class':'xmark'},g);
+  return g}
+function fillSel(sel,labels,val){sel.innerHTML='';labels.forEach(function(l,i){var o=document.createElement('option');o.value=i;o.textContent=l;sel.appendChild(o)});if(val!==undefined)sel.value=val}
+function svgPoint(svg,evt){var pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+function setPressed(box,attr,val){$$('button',box).forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===val))})}
+
+/* ===== speed ===== */
+$('#spd').addEventListener('input',function(e){speed=parseFloat(e.target.value)});
+
+/* ===== tabs ===== */
+var tabs=['topology','client','csma','bandwidth','scale'];
+var stoppers={};
+function showTab(name,push){
+  if(tabs.indexOf(name)<0)name='topology';
+  tabs.forEach(function(t){
+    var on=t===name;
+    $('#p-'+t).hidden=!on;
+    $('#t-'+t).setAttribute('aria-selected',String(on));
+    if(!on&&stoppers[t])stoppers[t]();
+  });
+  if(starters[name])starters[name]();
+  if(push&&location.hash!=='#'+name){try{history.replaceState(null,'','#'+name)}catch(e){location.hash=name}}
+}
+var starters={};
+tabs.forEach(function(t){$('#t-'+t).addEventListener('click',function(){showTab(t,true)})});
+window.addEventListener('hashchange',function(){showTab(location.hash.slice(1),false)});
+
+/* ===================== 1. TOPOLOGIES ===================== */
+(function(){
+  var svg=$('#tsvg'),L=$('#tl'),N=$('#tn'),P=$('#tp'),stage=$('#tstage');
+  var msg=$('#tmsg'),selF=$('#tfrom'),selT=$('#tto'),R=runner();
+  var type='bus',n=5,pos=[],nodes=[],dead=new Set(),cutX=null,cutLinks=new Set(),fail=false,hubEl=null;
+  var CX=300,CY=190;
+  var NOTES={
+    bus:['<b>كابل واحد مشترك:</b> كل الاجهزة تسمع الرسالة والمستلم الصحيح بس يقبلها.','<b>الميزة:</b> رخيصة وسهلة التوسع. <b>العيب:</b> قطع الكابل يوقف الشبكة.'],
+    ring:['<b>اتجاه واحد:</b> كل جهاز يمرر الرسالة للي بعده لحد ما توصل.','<b>العيب:</b> تعطل جهاز واحد يكسر الحلقة.'],
+    star:['<b>مجمع (HUB) بالوسط:</b> يعزل كل سلك عن الثاني.','<b>الميزة:</b> تعطل جهاز ما يأثر على غيره. <b>العيب:</b> لو تعطل المجمع تقف الشبكة.'],
+    mesh:['<b>كل جهاز موصول بباقي الاجهزة:</b> لو انقطع مسار تلقى البيانات مسار ثاني.','<b>العيب:</b> كلفة عالية وكثرة توصيلات.']
+  };
+  var HINT='اختار جهازين واضغط <b>ارسل رسالة</b>. فعّل <b>وضع الاعطال</b> واضغط على جهاز او كابل لتعطيله، وبعدها ارسل وشوف النتيجة.';
+  function geom(){
+    if(type==='bus'){n=5;return[0,1,2,3,4].map(function(i){return[90+i*105,i%2?285:95]})}
+    n=6;return[0,1,2,3,4,5].map(function(i){var a=-Math.PI/2+i*Math.PI/3;return[CX+150*Math.cos(a),CY+135*Math.sin(a)]})
+  }
+  function labels(){var a=[];for(var i=0;i<n;i++)a.push('جهاز '+(i+1));return a}
+  function render(){
+    L.innerHTML='';N.innerHTML='';P.innerHTML='';nodes=[];hubEl=null;
+    pos=geom();
+    var i,j;
+    if(type==='bus'){
+      el('line',{x1:40,y1:190,x2:560,y2:190,'class':'link bb'},L);
+      el('rect',{x:30,y:176,width:10,height:28,rx:3,fill:'var(--fg)'},L);el('rect',{x:560,y:176,width:10,height:28,rx:3,fill:'var(--fg)'},L);
+      pos.forEach(function(p){el('line',{x1:p[0],y1:p[1]+(p[1]<190?16:-16),x2:p[0],y2:190,'class':'link'},L)});
+      var hb=el('line',{x1:40,y1:190,x2:560,y2:190,'class':'hit',tabindex:fail?0:-1,'aria-label':'كابل الناقل: اضغط لقطعه'},L);
+      hb.addEventListener('click',function(e){if(!fail)return;var x=svgPoint(svg,e).x;x=Math.max(70,Math.min(530,x));if(cutX!==null&&Math.abs(cutX-x)<30)cutX=null;else cutX=x;draw();R.cancel();P.innerHTML='';say(msg,cutX===null?'رجعنا الكابل سليم.':'انقطع الكابل بهذا الموضع.','warn')});
+      drawCut();
+    }else if(type==='ring'){
+      for(i=0;i<n;i++){j=(i+1)%n;el('line',{x1:pos[i][0],y1:pos[i][1],x2:pos[j][0],y2:pos[j][1],'class':'link'},L)}
+      var t=el('text',{x:CX,y:CY+5,'class':'lbl sm'},L);t.textContent='الارسال باتجاه واحد ↻';
+    }else if(type==='star'){
+      for(i=0;i<n;i++)el('line',{x1:pos[i][0],y1:pos[i][1],x2:CX,y2:CY,'class':'link'},L);
+      hubEl=boxNode(N,CX,CY,56,40,'HUB');
+      hubEl.addEventListener('click',function(){if(!fail)return;toggleDead('H')})
+    }else{
+      for(i=0;i<n;i++)for(j=i+1;j<n;j++){(function(a,b){
+        var k=a+'-'+b;
+        el('line',{x1:pos[a][0],y1:pos[a][1],x2:pos[b][0],y2:pos[b][1],'class':'link'+(cutLinks.has(k)?' cut':'')},L);
+        var h=el('line',{x1:pos[a][0],y1:pos[a][1],x2:pos[b][0],y2:pos[b][1],'class':'hit'},L);
+        h.addEventListener('click',function(){if(!fail)return;if(cutLinks.has(k))cutLinks.delete(k);else cutLinks.add(k);R.cancel();P.innerHTML='';render();say(msg,'تم تغيير حالة الكابل بين جهاز '+(a+1)+' وجهاز '+(b+1)+'.','warn')})
+      })(i,j)}
+    }
+    pos.forEach(function(p,k){
+      var g=pc(N,p[0],p[1],'جهاز '+(k+1));nodes.push(g);
+      if(dead.has(k))g.classList.add('dead');
+      g.addEventListener('click',function(){if(fail)toggleDead(k)})
+    });
+    if(hubEl&&dead.has('H'))hubEl.classList.add('dead');
+    stage.classList.toggle('failmode',fail);
+    $('#tnotes').innerHTML=NOTES[type].map(function(t){return'<li>'+t+'</li>'}).join('');
+    marks();
+  }
+  function draw(){render()}
+  function drawCut(){
+    if(cutX===null)return;
+    var g=el('g',{},L);el('rect',{x:cutX-5,y:178,width:10,height:24,rx:2,fill:'var(--surface)'},g);
+    el('path',{d:'M'+(cutX-11)+' 172L'+(cutX+11)+' 208M'+(cutX+11)+' 172L'+(cutX-11)+' 208',stroke:'var(--coral)','stroke-width':5,'stroke-linecap':'round'},g)
+  }
+  function marks(){nodes.forEach(function(g,k){g.classList.remove('sel','to')});if(nodes[+selF.value])nodes[+selF.value].classList.add('sel');if(nodes[+selT.value])nodes[+selT.value].classList.add('to')}
+  function toggleDead(k){
+    if(dead.has(k))dead.delete(k);else dead.add(k);
+    R.cancel();P.innerHTML='';render();
+    var nm=k==='H'?'المجمع (HUB)':'جهاز '+(k+1);
+    say(msg,dead.has(k)?'تم تعطيل '+nm+'.':'تم تشغيل '+nm+' من جديد.','warn')
+  }
+  function setType(t){
+    type=t;dead=new Set();cutX=null;cutLinks=new Set();R.cancel();
+    setPressed($('#ttype'),'data-t',t);
+    var f=0,to=type==='bus'?4:3;
+    n=type==='bus'?5:6;
+    fillSel(selF,labels(),f);fillSel(selT,labels(),to);
+    render();say(msg,HINT)
+  }
+  function nodeEdge(k){var p=pos[k];return[p[0],p[1]+(p[1]<190?16:-16)]}
+  function bfs(s,d){
+    var q=[[s]],seen=new Set([s]);
+    while(q.length){var path=q.shift(),u=path[path.length-1];if(u===d)return path;
+      for(var v=0;v<n;v++){if(seen.has(v)||dead.has(v))continue;var key=Math.min(u,v)+'-'+Math.max(u,v);if(cutLinks.has(key))continue;seen.add(v);q.push(path.concat(v))}}
+    return null}
+  async function send(){
+    var my=R.next(),ok=function(){return R.ok(my)};P.innerHTML='';
+    var s=+selF.value,d=+selT.value,sn='جهاز '+(s+1),dn='جهاز '+(d+1);
+    if(s===d){say(msg,'اختار جهازين مختلفين.','warn');return}
+    if(dead.has(s)){say(msg,'<b>'+sn+'</b> (المرسل) معطل، ما يكدر يرسل شي.','bad');return}
+    say(msg,'الرسالة تنطلق من <b>'+sn+'</b> الى <b>'+dn+'</b>...');
+    var i;
+    if(type==='bus'){
+      var xs=pos[s][0],xd=pos[d][0],dir=xd>xs?1:-1,a=[xs,190],b=[xd,190];
+      var cutBetween=cutX!==null&&((cutX>xs&&cutX<xd)||(cutX<xs&&cutX>xd));
+      var awayEnd=dir>0?40:560;
+      if(cutX!==null&&((dir>0&&cutX<xs)||(dir<0&&cutX>xs)))awayEnd=cutX;
+      if(!await travel(P,[nodeEdge(s),a],{},ok))return;
+      var away=travel(P,[a,[awayEnd,190]],{op:.5},ok);
+      if(cutBetween){
+        if(!await travel(P,[a,[cutX,190]],{},ok))return;
+        bang(P,[cutX,190]);say(msg,'انقطع الكابل بين الجهازين، فالرسالة <b>ما وصلت</b>. بالخطية قطع الكابل يوقف الاتصال.','bad');await away;return}
+      var far=dir>0?560:40;if(cutX!==null&&((dir>0&&cutX>xd)||(dir<0&&cutX<xd)))far=cutX;
+      if(!await travel(P,[a,b],{},ok))return;
+      travel(P,[b,[far,190]],{op:.5},ok);
+      if(dead.has(d)){bang(P,[xd,190]);say(msg,'الاشارة وصلت <b>'+dn+'</b> لكنه معطل. باقي الاجهزة تشتغل طبيعي.','warn')}
+      else{await travel(P,[b,nodeEdge(d)],{},ok);flash(nodes[d]);say(msg,'وصلت! الرسالة انتشرت على الكابل المشترك لكل الاجهزة، لكن <b>'+dn+'</b> بس استلمها لان العنوان يخصه.','good')}
+      await away;
+    }else if(type==='ring'){
+      var pts=[pos[s]],cur=s,stop=-1;
+      while(cur!==d){var nx=(cur+1)%n;if(dead.has(nx)){pts.push(mid(pos[cur],pos[nx],.55));stop=nx;break}pts.push(pos[nx]);cur=nx}
+      if(!await travel(P,pts,{},ok))return;
+      if(stop>=0){bang(P,pts[pts.length-1]);say(msg,'<b>جهاز '+(stop+1)+'</b> معطل فانقطعت الحلقة. الرسالة وقفت وما كملت طريقها، وهذا عيب الحلقية.','bad')}
+      else{flash(nodes[d]);var any=dead.size?' لكن الحلقة فيها جهاز معطل يمنع الرسائل التي تمر عليه.':'';say(msg,'وصلت! مرت الرسالة على الاجهزة بالتسلسل حتى وصلت <b>'+dn+'</b>.'+any,'good')}
+    }else if(type==='star'){
+      var H=[CX,CY];
+      if(dead.has('H')){await travel(P,[pos[s],mid(pos[s],H,.8)],{},ok);bang(P,mid(pos[s],H,.8));say(msg,'<b>المجمع (HUB)</b> معطل، فتوقفت الشبكة كلها وما كدر جهاز يوصل لغيره.','bad');return}
+      if(!await travel(P,[pos[s],H],{},ok))return;
+      var jobs=[];
+      for(i=0;i<n;i++){if(i!==s&&i!==d&&!dead.has(i))jobs.push(travel(P,[H,pos[i]],{op:.45,r:6},ok))}
+      if(dead.has(d)){await travel(P,[H,mid(H,pos[d],.8)],{},ok);bang(P,mid(H,pos[d],.8));say(msg,'<b>'+dn+'</b> معطل فما استلم الرسالة، لكن باقي الاجهزة تشتغل عادي لان المجمع يعزل كل سلك.','warn')}
+      else{if(!await travel(P,[H,pos[d]],{},ok))return;flash(nodes[d]);say(msg,'وصلت! الرسالة راحت للمجمع ومنه لـ<b>'+dn+'</b>.','good')}
+      await Promise.all(jobs);
+    }else{
+      var path=bfs(s,d);
+      if(!path){bang(P,pos[s]);say(msg,'ما بقى أي مسار متاح بين الجهازين.','bad');return}
+      var direct=path.length===2;
+      if(!await travel(P,path.map(function(k){return pos[k]}),{},ok))return;
+      flash(nodes[d]);
+      say(msg,direct?'وصلت بالمسار المباشر.':'المسار المباشر مقطوع او معطل، فالبيانات <b>لقت مسار بديل</b> عبر '+path.slice(1,-1).map(function(k){return'جهاز '+(k+1)}).join(' ثم ')+'. هذي ميزة المختلطة: استمرار تدفق البيانات.','good')
+    }
+  }
+  $('#ttype').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setType(b.getAttribute('data-t'))});
+  selF.addEventListener('change',marks);selT.addEventListener('change',marks);
+  $('#tsend').addEventListener('click',send);
+  $('#tfail').addEventListener('click',function(e){fail=!fail;e.currentTarget.setAttribute('aria-pressed',String(fail));stage.classList.toggle('failmode',fail);if(fail)say(msg,'وضع الاعطال شغال: اضغط على جهاز'+(type==='bus'?' او على الكابل':type==='star'?' او على المجمع':type==='mesh'?' او على كابل بين جهازين':'')+' لتعطيله.','warn');else say(msg,HINT)});
+  $('#treset').addEventListener('click',function(){dead=new Set();cutX=null;cutLinks=new Set();R.cancel();render();say(msg,'تم اصلاح كل الاعطال.')});
+  stoppers.topology=function(){R.cancel();P.innerHTML=''};
+  starters.topology=function(){};
+  setType('bus');
+})();
+
+/* ===================== 2. CLIENT/SERVER vs P2P ===================== */
+(function(){
+  var svg=$('#csvg'),L=$('#cl'),N=$('#cn'),P=$('#cp'),msg=$('#cmsg'),R=runner();
+  var selF=$('#cfrom'),selT=$('#cto'),model='cs',dead=new Set(),els={},pos={};
+  var REQ='var(--coral)',RES='var(--mint)',PRN='var(--violet)';
+  var NOTES={
+    cs:['<b>الخادم يدير كل شي:</b> الملفات والطباعة والنسخ الاحتياطي، والزبائن اجهزة عادية.','<b>الميزة:</b> امن وادارة مركزية، وتدعم عددا كبيرا. <b>العيب:</b> كلفة اعلى، وتوقف الخادم يوقف الخدمات.'],
+    p2p:['<b>كل جهاز خادم وزبون بنفس الوقت:</b> لا يوجد خادم مركزي.','<b>الميزة:</b> رخيصة وسهلة. <b>العيب:</b> الادارة موزعة والامان صعب، وتناسب 10 اجهزة او اقل.']
+  };
+  function build(){
+    L.innerHTML='';N.innerHTML='';P.innerHTML='';els={};pos={};
+    var i,j;
+    if(model==='cs'){
+      pos={srv:[300,190],c0:[90,70],c1:[510,70],c2:[90,300],c3:[510,300],prn:[300,55],bak:[300,320]};
+      ['c0','c1','c2','c3','prn','bak'].forEach(function(k){el('line',{x1:pos[k][0],y1:pos[k][1],x2:300,y2:190,'class':'link'},L)});
+      els.srv=server(N,300,190,'الخادم');
+      for(i=0;i<4;i++)els['c'+i]=pc(N,pos['c'+i][0],pos['c'+i][1],'زبون '+(i+1));
+      els.prn=printer(N,300,55,'طابعة');els.bak=disk(N,300,320,'نسخ احتياطي');
+    }else{
+      for(i=0;i<5;i++){var a=-Math.PI/2+i*2*Math.PI/5;pos['p'+i]=[300+150*Math.cos(a),195+130*Math.sin(a)]}
+      pos.prn=[470,50];
+      for(i=0;i<5;i++)for(j=i+1;j<5;j++)el('line',{x1:pos['p'+i][0],y1:pos['p'+i][1],x2:pos['p'+j][0],y2:pos['p'+j][1],'class':'link'},L);
+      el('line',{x1:pos.p0[0],y1:pos.p0[1],x2:pos.prn[0],y2:pos.prn[1],'class':'link'},L);
+      for(i=0;i<5;i++)els['p'+i]=pc(N,pos['p'+i][0],pos['p'+i][1],'جهاز '+(i+1));
+      els.prn=printer(N,470,50,'طابعة (جهاز 1)');
+    }
+    Object.keys(els).forEach(function(k){if(dead.has(k))els[k].classList.add('dead')});
+    var labels=model==='cs'?['زبون 1','زبون 2','زبون 3','زبون 4']:['جهاز 1','جهاز 2','جهاز 3','جهاز 4','جهاز 5'];
+    fillSel(selF,labels,0);fillSel(selT,labels,1);
+    $('#cto-wrap').hidden=model==='cs';
+    $('#cbak').hidden=model!=='cs';
+    var kb=$('#ckill');kb.textContent=model==='cs'?'عطّل الخادم':'عطّل الجهاز الهدف';kb.setAttribute('aria-pressed',String(dead.size>0));
+    $('#cnotes').innerHTML=NOTES[model].map(function(t){return'<li>'+t+'</li>'}).join('');
+  }
+  function key(i){return model==='cs'?'c'+i:'p'+i}
+  async function seq(steps,my){
+    var ok=function(){return R.ok(my)};
+    for(var k=0;k<steps.length;k++){var s=steps[k];
+      if(!await travel(P,[pos[s.a],pos[s.b]],{color:s.c},ok))return false}
+    return true}
+  async function fileReq(){
+    var my=R.next(),ok=function(){return R.ok(my)};P.innerHTML='';var i=+selF.value;
+    if(model==='cs'){
+      say(msg,'<b>زبون '+(i+1)+'</b> يطلب ملف من الخادم...');
+      if(dead.has(key(i))){return}
+      if(!await seq([{a:key(i),b:'srv',c:REQ}],my))return;
+      if(dead.has('srv')){bang(P,pos.srv);say(msg,'الخادم <b>متوقف</b>! الطلب ما انجاب. بشبكة الخادم - الزبون كل الزبائن تخسر الخدمات لما يتوقف الخادم.','bad');return}
+      flash(els.srv);await sleep(500,ok);if(!ok())return;
+      if(!await seq([{a:'srv',b:key(i),c:RES}],my))return;
+      flash(els[key(i)]);say(msg,'الخادم جاب الملف وارسله للزبون. الملفات كلها محفوظة ومحمية <b>مركزيا</b>.','good')
+    }else{
+      var j=+selT.value;if(i===j){say(msg,'اختار جهازين مختلفين.','warn');return}
+      say(msg,'<b>جهاز '+(i+1)+'</b> يطلب ملف من <b>جهاز '+(j+1)+'</b>...');
+      if(!await seq([{a:key(i),b:key(j),c:REQ}],my))return;
+      if(dead.has(key(j))){bang(P,pos[key(j)]);say(msg,'<b>جهاز '+(j+1)+'</b> معطل، فملفاته مو متوفرة. لكن بقية الاجهزة تتبادل ملفاتها عادي.','warn');return}
+      flash(els[key(j)]);await sleep(400,ok);if(!ok())return;
+      if(!await seq([{a:key(j),b:key(i),c:RES}],my))return;
+      flash(els[key(i)]);say(msg,'وصل الملف مباشرة بين الجهازين بدون وسيط. كل جهاز هنا <b>خادم وزبون</b>.','good')
+    }
+  }
+  async function doPrint(){
+    var my=R.next(),ok=function(){return R.ok(my)};P.innerHTML='';var i=+selF.value;
+    if(dead.has(key(i)))return;
+    if(model==='cs'){
+      say(msg,'<b>زبون '+(i+1)+'</b> يرسل طلب طباعة...');
+      if(!await seq([{a:key(i),b:'srv',c:PRN}],my))return;
+      if(dead.has('srv')){bang(P,pos.srv);say(msg,'الخادم متوقف، فخادم الطباعة ما يشتغل والطابعة ما تنطبع.','bad');return}
+      flash(els.srv);if(!await seq([{a:'srv',b:'prn',c:PRN}],my))return;flash(els.prn);
+      say(msg,'الخادم رتب طلبات الطباعة وارسلها للطابعة (<b>خادم الطباعة</b>).','good')
+    }else{
+      say(msg,'<b>جهاز '+(i+1)+'</b> يرسل طلب طباعة، والطابعة موصولة بجهاز 1...');
+      if(i!==0&&!await seq([{a:key(i),b:'p0',c:PRN}],my))return;
+      if(dead.has('p0')){bang(P,pos.p0);say(msg,'الطابعة موصولة بـ<b>جهاز 1</b> وهو معطل، فما تنطبع. بالند للند الموارد ترتبط بحالة الجهاز اللي يملكها.','bad');return}
+      flash(els.p0);if(!await seq([{a:'p0',b:'prn',c:PRN}],my))return;flash(els.prn);
+      say(msg,'انطبع الملف عن طريق جهاز 1 اللي مشارك الطابعة.','good')
+    }
+  }
+  async function backup(){
+    var my=R.next();P.innerHTML='';
+    say(msg,'الخادم ياخذ <b>نسخة احتياطية</b> دورية للبيانات...');
+    if(dead.has('srv')){bang(P,pos.srv);say(msg,'الخادم متوقف، ما كدر ياخذ النسخة.','bad');return}
+    if(!await seq([{a:'srv',b:'bak',c:PRN}],my))return;flash(els.bak);
+    say(msg,'تم حفظ النسخة. لو تعطل الخادم تبقى البيانات <b>ما تنفقد</b>.','good')
+  }
+  function kill(){
+    var k=model==='cs'?'srv':key(+selT.value);
+    if(dead.has(k))dead.delete(k);else dead.add(k);
+    R.cancel();P.innerHTML='';
+    Object.keys(els).forEach(function(q){els[q].classList.toggle('dead',dead.has(q))});
+    $('#ckill').setAttribute('aria-pressed',String(dead.has(k)));
+    say(msg,dead.has(k)?(model==='cs'?'تم ايقاف <b>الخادم</b>. جرب اطلب ملف او اطبع.':'تم تعطيل <b>جهاز '+(+selT.value+1)+'</b>. جرب اطلب منه ملف.'):'رجع الجهاز يشتغل.','warn')
+  }
+  $('#cmodel').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;model=b.getAttribute('data-m');dead=new Set();R.cancel();setPressed($('#cmodel'),'data-m',model);build();say(msg,model==='cs'?'اختار زبون واضغط <b>اطلب ملف</b> او <b>اطبع</b>، وبعدها جرب <b>عطّل الخادم</b>.':'اختار جهاز مصدر وجهاز هدف، واضغط <b>اطلب ملف</b>. جرب تعطل جهاز وشوف التأثير.')});
+  selT.addEventListener('change',function(){$('#ckill').setAttribute('aria-pressed',String(dead.has(key(+selT.value))))});
+  $('#cfile').addEventListener('click',fileReq);$('#cprint').addEventListener('click',doPrint);$('#cbak').addEventListener('click',backup);$('#ckill').addEventListener('click',kill);
+  stoppers.client=function(){R.cancel();P.innerHTML=''};
+  starters.client=function(){};
+  build();say(msg,'اختار زبون واضغط <b>اطلب ملف</b> او <b>اطبع</b>، وبعدها جرب <b>عطّل الخادم</b>.');
+})();
+
+/* ===================== 3. CSMA/CD ===================== */
+(function(){
+  var svg=$('#ssvg'),L=$('#sl'),N=$('#sn'),P=$('#sp'),msg=$('#smsg'),R=runner();
+  var X=[100,230,370,500],Y=170,names=['A','B','C','D'],nodes=[],busy=false,badges=[];
+  var stepEls=$$('#ssteps li');
+  function build(){
+    L.innerHTML='';N.innerHTML='';P.innerHTML='';nodes=[];
+    el('line',{x1:40,y1:Y,x2:560,y2:Y,'class':'link bb'},L);
+    el('rect',{x:30,y:Y-14,width:10,height:28,rx:3,fill:'var(--fg)'},L);el('rect',{x:560,y:Y-14,width:10,height:28,rx:3,fill:'var(--fg)'},L);
+    X.forEach(function(x,i){el('line',{x1:x,y1:96,x2:x,y2:Y,'class':'link'},L);nodes.push(pc(N,x,80,names[i]))});
+    var t=el('text',{x:300,y:Y+38,'class':'lbl sm'},L);t.textContent='ناقل مشترك: اذا ارسل اثنان بنفس اللحظة يحصل تصادم';
+  }
+  function setStep(k){stepEls.forEach(function(li,i){li.classList.toggle('on',i===k-1)})}
+  function clearBadges(){badges.forEach(function(b){b.remove()});badges=[]}
+  function badge(i,txt){var t=el('text',{x:X[i],y:36,'class':'badge'},P);t.textContent=txt;badges.push(t)}
+  async function xmit(i,dst,my,quiet){
+    var ok=function(){return R.ok(my)};
+    setStep(1);if(!quiet)say(msg,'محطة <b>'+names[i]+'</b> تسمع الخط: هل احد يرسل؟');
+    await sleep(600,ok);if(!ok())return false;
+    while(busy){say(msg,'محطة <b>'+names[i]+'</b>: الخط <b>مشغول</b>، تنتظر لحد ما يفرغ.','warn');await sleep(300,ok);if(!ok())return false}
+    busy=true;setStep(2);say(msg,'الخط فاضي، محطة <b>'+names[i]+'</b> ترسل الى <b>'+names[dst]+'</b>.');
+    var a=[X[i],Y];
+    if(!await travel(P,[[X[i],96],a],{},ok)){busy=false;return false}
+    var dir=X[dst]>X[i]?1:-1;
+    var away=travel(P,[a,[dir>0?40:560,Y]],{op:.5},ok);
+    if(!await travel(P,[a,[X[dst],Y]],{},ok)){busy=false;return false}
+    var far=travel(P,[[X[dst],Y],[dir>0?560:40,Y]],{op:.5},ok);
+    await travel(P,[[X[dst],Y],[X[dst],96]],{},ok);flash(nodes[dst]);
+    await Promise.all([away,far]);busy=false;
+    if(ok())say(msg,'<b>'+names[dst]+'</b> استلمت الرسالة من <b>'+names[i]+'</b> بنجاح.','good');
+    return ok()
+  }
+  function other(i){var a=[0,1,2,3].filter(function(k){return k!==i});return a[Math.floor(Math.random()*a.length)]}
+  async function single(i){
+    var my=R.next();P.innerHTML='';clearBadges();
+    await xmit(i,other(i),my)
+  }
+  async function collide(i,j){
+    if(i===j){say(msg,'اختار محطتين مختلفتين.','warn');return}
+    var my=R.next(),ok=function(){return R.ok(my)};P.innerHTML='';clearBadges();busy=false;
+    setStep(1);say(msg,'المحطتان <b>'+names[i]+'</b> و<b>'+names[j]+'</b> تسمعان الخط: يشوفونه فاضي.');
+    await sleep(900,ok);if(!ok())return;
+    setStep(2);busy=true;say(msg,'الاثنتان ترسلان <b>بنفس اللحظة</b>!');
+    await Promise.all([travel(P,[[X[i],96],[X[i],Y]],{},ok),travel(P,[[X[j],96],[X[j],Y]],{color:'var(--violet)'},ok)]);if(!ok())return;
+    var m=(X[i]+X[j])/2;
+    await Promise.all([travel(P,[[X[i],Y],[m,Y]],{},ok),travel(P,[[X[j],Y],[m,Y]],{color:'var(--violet)'},ok)]);if(!ok())return;
+    setStep(3);el('circle',{cx:m,cy:Y,r:6,'class':'boom'},P);bang(P,[m,Y]);
+    say(msg,'<b>تصادم!</b> الاشارتان التقتا على الخط فتخربت البيانات. المحطات تكشف التصادم.','bad');
+    await sleep(1100,ok);if(!ok())return;
+    setStep(4);say(msg,'كل محطة تبث <b>اشارة تشويش (Jam)</b> حتى تعرف كل المحطات بالتصادم.','bad');
+    await Promise.all([travel(P,[[m,Y],[40,Y]],{color:'var(--coral)',r:10},ok),travel(P,[[m,Y],[560,Y]],{color:'var(--coral)',r:10},ok)]);if(!ok())return;
+    busy=false;P.innerHTML='';
+    setStep(5);
+    var w=Math.random()<.5?[1,2]:[2,1];
+    badge(i,'انتظار '+w[0]+' ث');badge(j,'انتظار '+w[1]+' ث');
+    say(msg,'كل محطة تختار <b>وقت انتظار عشوائي</b> مختلف: '+names[i]+' ('+w[0]+' ث) و'+names[j]+' ('+w[1]+' ث)، حتى ما يتصادمون مرة ثانية.');
+    await sleep(2200,ok);if(!ok())return;
+    clearBadges();setStep(6);
+    var first=w[0]<w[1]?i:j,second=first===i?j:i;
+    say(msg,'تعيد المحاولة: الاقل انتظارا (<b>'+names[first]+'</b>) ترسل اولا.');
+    var p1=xmit(first,other(first),my,true);
+    await sleep(1400,ok);
+    var p2=xmit(second,other(second),my,true);
+    await Promise.all([p1,p2]);
+    if(ok()){setStep(0);say(msg,'نجحت المحطتان بعد اعادة المحاولة. هذي طريقة <b>CSMA/CD</b>: تسمع قبل ما ترسل، وتكشف التصادم، وتعيد بعد وقت عشوائي.','good')}
+  }
+  var sa=$('#sa'),sb=$('#sb');fillSel(sa,names,0);fillSel(sb,names,3);
+  $$('[data-s]',$('#p-csma')).forEach(function(b){b.addEventListener('click',function(){single(+b.getAttribute('data-s'))})});
+  $('#scol').addEventListener('click',function(){collide(+sa.value,+sb.value)});
+  stoppers.csma=function(){R.cancel();busy=false;P.innerHTML='';clearBadges();setStep(0)};
+  starters.csma=function(){};
+  build();
+  say(msg,'اضغط على محطة لترسل، وجرب اضغط <b>A</b> وبسرعة <b>B</b> وشوف انتظار الخط. او اضغط <b>تصادم</b> لارسال محطتين بنفس اللحظة.');
+})();
+
+/* ===================== 4. BANDWIDTH ===================== */
+(function(){
+  var cv=$('#bcv'),ctx=cv.getContext('2d'),buses=[8,16,32,64,128],bus=32,freq=800,raf=0,running=false,off=0,lastT=0,colors=null,cc=0;
+  var segBox=$('#bbus');
+  buses.forEach(function(b){var x=document.createElement('button');x.textContent=b;x.setAttribute('data-b',b);x.setAttribute('aria-pressed',String(b===bus));segBox.appendChild(x)});
+  function fmt(v){return Number.isInteger(v)?v.toLocaleString('en-US'):(Math.round(v*100)/100).toLocaleString('en-US')}
+  function update(){
+    var mbps=bus*freq;
+    $('#bfv').textContent=freq;$('#bf').value=freq;setPressed(segBox,'data-b',String(bus));
+    $('#beq').innerHTML='Bandwidth = Bus width × Frequency<br>= '+bus+' bit × '+freq+' MHz<br>= <b style="color:var(--violet)">'+fmt(mbps)+' Mbps</b>';
+    $('#bbig').textContent=fmt(mbps)+' Mbps';
+    $('#bunits').innerHTML='<div><b>'+fmt(mbps/1000)+'</b>Gbps</div><div><b>'+fmt(mbps/8)+'</b>MBps</div><div><b>'+fmt(mbps*1e6/8/1e9)+'</b>GBps</div>';
+    $('#bbar').style.width=Math.max(2,mbps/128000*100)+'%';
+    if(!running)draw(0)
+  }
+  function readColors(){var s=getComputedStyle(document.documentElement);colors={a:s.getPropertyValue('--violet').trim(),b:s.getPropertyValue('--link').trim(),bg:s.getPropertyValue('--surface2').trim(),c:s.getPropertyValue('--coral').trim()}}
+  function fit(){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0)}
+  function draw(dt){
+    if(!colors||cc++%60===0)readColors();
+    var w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle=colors.bg;ctx.fillRect(0,0,w,h);
+    var lane=(h-20)/bus,cell=16,v=(freq/1000)*160*speed*(reduce?.4:1);
+    off=(off+dt*v)%(cell*2);
+    var cols=Math.ceil(w/cell)+2;
+    for(var l=0;l<bus;l++){
+      var y=10+l*lane,th=Math.max(1,lane*.72);
+      for(var c=-1;c<cols;c++){
+        var idx=Math.floor((c*cell-off)/cell);
+        var bit=((idx*2654435761+l*40503+(idx>>1)*977)>>>7)&1;
+        ctx.fillStyle=bit?colors.a:colors.b;
+        ctx.globalAlpha=bit?1:.55;
+        ctx.fillRect(c*cell+off%cell+0,y,cell-4,th)
+      }
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle=colors.c;ctx.fillRect(w-3,6,3,h-12);
+  }
+  function loop(t){
+    if(!running)return;
+    var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;draw(dt);raf=requestAnimationFrame(loop)
+  }
+  function start(){fit();update();if(running)return;running=true;lastT=0;raf=requestAnimationFrame(loop)}
+  function stop(){running=false;cancelAnimationFrame(raf)}
+  segBox.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;bus=+b.getAttribute('data-b');update()});
+  $('#bf').addEventListener('input',function(e){freq=+e.target.value;update()});
+  $('#bq5').addEventListener('click',function(){bus=32;freq=800;update()});
+  $('#bq13').addEventListener('click',function(){bus=128;freq=400;update()});
+  window.addEventListener('resize',function(){if(running){fit()}});
+  stoppers.bandwidth=stop;starters.bandwidth=start;
+  update();
+})();
+
+/* ===================== 5. LAN / MAN / WAN ===================== */
+(function(){
+  var svg=$('#zsvg'),L=$('#zl'),N=$('#zn'),P=$('#zp'),msg=$('#zmsg'),R=runner(),scale='lan',zones={},nodes={};
+  var pos={pcA:[60,300],pcB:[160,300],sw:[110,235],rt:[225,235],m1:[290,195],m2:[345,265],m3:[400,195],g1:[455,245],sat:[525,65],rg:[525,230],rp:[530,320]};
+  var INFO={
+    lan:{t:'<b>LAN</b> شبكة محلية: غرفة او بناية. الاجهزة قريبة وسرعتها عالية وكلفتها قليلة.',n:['<b>المدى:</b> غرفة، مختبر، بناية او مدرسة.','<b>الوسائل:</b> كابلات وSwitch او شبكة لاسلكية محلية.','<b>الميزة:</b> مشاركة الملفات والطابعات بسرعة.']},
+    man:{t:'<b>MAN</b> شبكة مدينة: تربط عدة شبكات LAN داخل المدينة عبر مسارات رئيسية.',n:['<b>المدى:</b> مدينة او اكثر من بناية.','<b>الوسائل:</b> خطوط عالية السرعة وموجات مايكروية.','<b>المرور:</b> من الـ LAN الى الموجه (Router) ثم لباقي المدينة.']},
+    wan:{t:'<b>WAN</b> شبكة واسعة: تربط مدن ودول ببعضها لمسافات شاسعة.',n:['<b>المدى:</b> بلد او قارات، مثل الانترنت.','<b>الوسائل:</b> موجات مايكروية (محطات كل 48 km تقريبا) واقمار صناعية وانظمة خلوية.','<b>الميزة:</b> اتصال عالمي، لكن سرعته وكلفته تعتمد على الوسيلة.']}
+  };
+  var PATH={lan:['pcA','sw','pcB'],man:['pcA','sw','rt','m1','m2','m3'],wan:['pcA','sw','rt','m1','m2','m3','g1','sat','rg','rp']};
+  function zone(k,x,y,w,h,label){var g=el('g',{},L);zones[k]=el('rect',{x:x,y:y,width:w,height:h,rx:18,'class':'zone'},g);var t=el('text',{x:x+w/2,y:y+h-8,'class':'lbl sm'},g);t.textContent=label}
+  function build(){
+    L.innerHTML='';N.innerHTML='';P.innerHTML='';
+    zone('wan',445,15,145,350,'WAN شبكة واسعة');
+    zone('man',235,145,205,165,'MAN مدينة');
+    zone('lan',15,195,210,165,'LAN محلية');
+    [['pcA','sw'],['pcB','sw'],['sw','rt'],['rt','m1'],['m1','m2'],['m2','m3'],['m3','g1'],['g1','sat'],['sat','rg'],['rg','rp']].forEach(function(p){
+      var l=el('line',{x1:pos[p[0]][0],y1:pos[p[0]][1],x2:pos[p[1]][0],y2:pos[p[1]][1],'class':'link'},L);
+      if(p[0]==='g1'||p[0]==='sat'){l.style.strokeDasharray='6 7'}
+    });
+    nodes.pcA=pc(N,60,300,'جهازك');nodes.pcB=pc(N,160,300,'زميلك');
+    nodes.sw=boxNode(N,110,235,50,28,'Switch');nodes.rt=boxNode(N,225,235,44,28,'Router');
+    ['m1','m2','m3'].forEach(function(k,i){var p=pos[k],g=el('g',{'class':'node',transform:'translate('+p[0]+','+p[1]+')'},N);el('rect',{x:-14,y:-18,width:28,height:36,rx:4,'class':'soft'},g);[-10,0,10].forEach(function(yy){el('rect',{x:-8,y:yy-3,width:6,height:5,fill:'var(--violet)'},g);el('rect',{x:2,y:yy-3,width:6,height:5,fill:'var(--violet)'},g)});nodes[k]=g});
+    var t=el('text',{x:345,y:300,'class':'lbl sm'},N);t.textContent='بنايات المدينة';
+    nodes.g1=boxNode(N,455,245,26,26,'GW');
+    var s=el('g',{'class':'node',transform:'translate(525,65)'},N);
+    el('rect',{x:-9,y:-12,width:18,height:24,rx:3,fill:'var(--violet)'},s);el('rect',{x:-30,y:-8,width:18,height:16,rx:2,'class':'soft'},s);el('rect',{x:12,y:-8,width:18,height:16,rx:2,'class':'soft'},s);
+    var st=el('text',{y:32,'class':'lbl'},s);st.textContent='قمر صناعي';nodes.sat=s;
+    nodes.rg=boxNode(N,525,230,26,26,'GW');
+    nodes.rp=pc(N,530,320,'جهاز بعيد');
+    mark()
+  }
+  function mark(){Object.keys(zones).forEach(function(k){var on=k==='lan'||(k==='man'&&scale!=='lan')||(k==='wan'&&scale==='wan');zones[k].classList.toggle('on',on&&k===scale)})}
+  function info(){var d=INFO[scale];say(msg,d.t);$('#znotes').innerHTML=d.n.map(function(t){return'<li>'+t+'</li>'}).join('')}
+  async function send(){
+    var my=R.next(),ok=function(){return R.ok(my)};P.innerHTML='';
+    var ids=PATH[scale],pts=ids.map(function(k){return pos[k]});
+    say(msg,'الرسالة تنطلق من جهازك...');
+    var idx=0;
+    for(var i=1;i<pts.length;i++){
+      if(!await travel(P,[pts[i-1],pts[i]],{},ok))return;
+      flash(nodes[ids[i]]);
+      var id=ids[i];
+      if(id==='sw')say(msg,'وصلت الى الـ <b>Switch</b> داخل الشبكة المحلية.');
+      if(id==='rt'&&scale!=='lan')say(msg,'الـ <b>Router</b> يخرج الرسالة من الـ LAN الى شبكة المدينة.');
+      if(id==='g1')say(msg,'بوابة الخروج الى الشبكة الواسعة.');
+      if(id==='sat')say(msg,'ارتفعت الرسالة الى <b>القمر الصناعي</b> وتنعكس لمنطقة اخرى.');
+    }
+    var last=ids[ids.length-1];
+    say(msg,scale==='lan'?'وصلت لزميلك داخل نفس الشبكة المحلية: <b>اقصر مسافة واسرع اتصال</b>.':scale==='man'?'وصلت لبناية ثانية بنفس المدينة عبر الـ <b>MAN</b>.':'وصلت لجهاز بعيد عبر الـ <b>WAN</b> وهذا اطول مسار.','good')
+  }
+  $('#zsc').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;scale=b.getAttribute('data-z');R.cancel();P.innerHTML='';setPressed($('#zsc'),'data-z',scale);mark();info()});
+  $('#zsend').addEventListener('click',send);
+  stoppers.scale=function(){R.cancel();P.innerHTML=''};starters.scale=function(){};
+  build();info();
+})();
+
+showTab(location.hash.slice(1)||'topology',false);
+})();
+</script>
+
+</body></html>
