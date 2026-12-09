@@ -96,7 +96,9 @@
 
   <div class="card">
     <h3>👤 اسمك</h3>
-    <input class="name" id="nm" maxlength="30" placeholder="اكتب اسمك (اختياري)">
+    <input class="name" id="nm" maxlength="60" placeholder="اكتب اسمك الثلاثي">
+    <div id="nmInfo" style="font-size:13px;color:#6b7385;margin-top:6px"></div>
+    <div id="nmErr" style="font-size:13px;color:#d9480f;margin-top:4px;min-height:18px"></div>
   </div>
 
   <div class="card">
@@ -302,12 +304,19 @@ function renderStart(){
 }
 $('subj').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; subj = b.dataset.v; document.querySelectorAll('#subj .chip').forEach(x => x.classList.toggle('on', x===b)); renderStart(); };
 $('chap').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; chap = +b.dataset.v; renderStart(); };
-$('nm').value = store('quizName') || '';
+/* الاسم يجي من التطبيق (الطالب المسجل) */
+const HP = new URLSearchParams(location.hash.slice(1).split('&').slice(1).join('&'));
+const REG = HP.get('n') ? { n: HP.get('n'), s: HP.get('s') || '' } : null;
+if (REG) { $('nm').value = REG.n; $('nm').readOnly = true; $('nm').style.background = '#eef1f7'; $('nmInfo').textContent = '✅ شعبة ' + REG.s + ' — نتيجتك توصل للأستاذ'; }
+else { $('nm').value = store('quizName') || ''; }
 $('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? '🔊' : '🔇'; };
 
 /* ===================== اللعب ===================== */
 function startGame(){
-  store('quizName', $('nm').value.trim());
+  const nmv = $('nm').value.replace(/\s+/g,' ').trim();
+  if (nmv.length < 5 || nmv.split(' ').length < 2) { $('nmErr').textContent = '⚠️ لازم تكتب اسمك الثنائي أو الثلاثي حتى تلعب'; $('nm').focus(); show('sStart'); return; }
+  $('nmErr').textContent = '';
+  store('quizName', nmv);
   const pool = Q.filter(x => x.s===subj && (!chap || x.c===chap));
   game = { qs: shuffle(pool).slice(0, Math.min(COUNT, pool.length)), i:0, pts:0, streak:0, best:0, right:0, wrong:[], fifty:true };
   $('fifty').disabled = false;
@@ -397,13 +406,14 @@ function endGame(){
   });
   $('revBox').classList.toggle('hidden', !g.wrong.length);
   if(st>=2){ good(); setTimeout(good, 250); }
+  try { if (window.parent !== window) window.parent.postMessage({ type:'mzQuiz', n: nm, subj: subj, chap: chap, pts: g.pts, right: g.right, total: n, streak: g.best, done: g.i >= n ? 1 : 0, answered: Math.min(g.i, n) }, '*'); } catch(e){}
   show('sEnd');
 }
 $('again').onclick = startGame;
 $('home').onclick = () => { renderStart(); show('sStart'); };
 
 /* فتح مباشر على مادة: quiz.html#comm */
-if(location.hash === '#comm') { subj = 'comm'; document.querySelectorAll('#subj .chip').forEach(x => x.classList.toggle('on', x.dataset.v==='comm')); }
+if(location.hash.slice(1).split('&')[0] === 'comm') { subj = 'comm'; document.querySelectorAll('#subj .chip').forEach(x => x.classList.toggle('on', x.dataset.v==='comm')); }
 renderStart();
 </script>
 </body>
