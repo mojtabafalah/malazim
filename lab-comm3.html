@@ -1,0 +1,549 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مختبر مكونات الشبكة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday classroom lab, matches the chapter-2 labs
+   IDEA a workbench: live circuit/diagram on one side, controls and readouts on the other
+   PICTURE the working circuit or device, redrawn as values change
+   COLOUR navy ink, teal accent, amber highlights (same as the printed handouts)
+   TYPE Cairo for everything
+   LAYOUT tabs on top; stage left + controls right on laptop, stacked on phone */
+:root{
+  --bg:#F6F9FC; --surface:#FFFFFF; --surface2:#E7F1F5; --fg:#0B2545; --muted:#4A607A;
+  --line:#CFE0E8; --wire:#4A607A; --accent:#0B7285; --accent-fg:#FFFFFF; --amber:#F6B73C; --amber-ink:#7A5200;
+  --bad:#D9480F; --bad-soft:#FFF0E8; --good:#2B8A3E; --good-soft:#E8F6EC; --e:#1971C2; --pos:#E03131;
+  --font:'Cairo',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#08162B; --surface:#0F2747; --surface2:#15355C; --fg:#EAF3FA; --muted:#9DB4CC;
+  --line:#234A73; --wire:#7FA3C7; --accent:#3BC9DB; --accent-fg:#08162B; --amber:#FFD166; --amber-ink:#FFD166;
+  --bad:#FF8A5C; --bad-soft:#3A2420; --good:#69DB7C; --good-soft:#143524; --e:#74C0FC; --pos:#FF8787; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08162B; --surface:#0F2747; --surface2:#15355C; --fg:#EAF3FA; --muted:#9DB4CC;
+  --line:#234A73; --wire:#7FA3C7; --accent:#3BC9DB; --accent-fg:#08162B; --amber:#FFD166; --amber-ink:#FFD166;
+  --bad:#FF8A5C; --bad-soft:#3A2420; --good:#69DB7C; --good-soft:#143524; --e:#74C0FC; --pos:#FF8787; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.7;overflow-x:clip;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.25;font-weight:700;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px}
+.chip{display:inline-block;background:var(--surface2);color:var(--accent);border-radius:8px;padding:1px 12px;font-weight:600;font-size:14px}
+.speed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.speed input{accent-color:var(--accent);width:110px}
+nav[role=tablist]{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+nav button{flex:0 0 auto;font:600 15px var(--font);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,.clk:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:780px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.stage svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab-l{font-size:14px;color:var(--muted);font-weight:500}
+.fld{display:flex;flex-direction:column;gap:0}
+.fld .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.numin{display:flex;align-items:center;gap:6px;direction:ltr}
+.numin input{width:96px;font:600 15px var(--font);color:var(--accent);background:var(--surface2);border:1.5px solid var(--line);border-radius:9px;padding:2px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.numin small,.numin select{color:var(--muted);font-weight:600}
+.numin select{font:600 13px var(--font);padding:2px 4px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface2);color:var(--fg)}
+input[type=range]{accent-color:var(--accent);width:100%}
+select{font:500 15px var(--font);color:var(--fg);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.btn{font:600 15px var(--font);border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-fg);padding:6px 14px;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#0B2545}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:600 14px var(--font);padding:7px 10px;border:0;background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.msg{background:var(--surface2);border-radius:14px;padding:12px 14px;font-size:15px;min-height:70px}
+.msg.good{background:var(--good-soft)} .msg.bad{background:var(--bad-soft)}
+.msg b{color:var(--accent)} .msg.bad b{color:var(--bad)}
+.notes{font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.notes li{padding-inline-start:14px;position:relative}
+.notes li::before{content:"";position:absolute;inset-inline-start:0;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.notes b{color:var(--fg)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:var(--surface2);border-radius:12px;padding:6px 8px;text-align:center;font-size:13px;color:var(--muted)}
+.trio b{display:block;font-size:19px;color:var(--fg);font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+.eq{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.9;background:var(--surface2);border-radius:12px;padding:8px 12px;overflow-x:auto}
+.eq b{color:var(--accent)}
+.big{font-size:clamp(26px,6vw,38px);font-weight:700;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+th{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.scroll{overflow-x:auto}
+.wire{stroke:var(--wire);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lbl{fill:var(--fg);font:600 14px var(--font);text-anchor:middle}
+.lbl.sm{font-size:12px;fill:var(--muted);font-weight:500}
+.lbl.ac{fill:var(--accent)}
+.part{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.clk{cursor:pointer}
+.axis{stroke:var(--line);stroke-width:1.5}
+.curve{stroke:var(--accent);stroke-width:3.5;fill:none}
+svg text{paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+footer{margin-top:22px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<div class="wrap" dir="rtl">
+<header>
+  <div>
+    <span class="chip">مبادئ الاتصالات والشبكات · الفصل الثالث</span>
+    <h1>مختبر مكونات الشبكة</h1>
+    <div class="sub">ارسل بيانات عبر المجمع والمبدل، قوِّ الاشارة بالمكرر، شوف الجسر والموجه شلون يقررون، وجرّب القابلوات والليف الضوئي.</div>
+  </div>
+  <label class="speed">السرعة <input id="spd" type="range" min="0.5" max="2.5" step="0.1" value="1" aria-label="سرعة الحركة"></label>
+</header>
+
+<nav role="tablist" aria-label="اقسام المختبر">
+  <button role="tab" id="t-hub" aria-selected="true" aria-controls="p-hub">المجمع والمبدل</button>
+  <button role="tab" id="t-rep" aria-selected="false" aria-controls="p-rep">مكرر الاشارة</button>
+  <button role="tab" id="t-br" aria-selected="false" aria-controls="p-br">الجسر</button>
+  <button role="tab" id="t-rt" aria-selected="false" aria-controls="p-rt">الموجه</button>
+  <button role="tab" id="t-cab" aria-selected="false" aria-controls="p-cab">القابلوات</button>
+  <button role="tab" id="t-fib" aria-selected="false" aria-controls="p-fib">الليف الضوئي</button>
+  <button role="tab" id="t-mac" aria-selected="false" aria-controls="p-mac">عنوان MAC</button>
+</nav>
+
+<section id="p-hub" role="tabpanel" aria-labelledby="t-hub">
+ <div class="lab">
+  <div class="card stage"><svg id="h-svg" viewBox="0 0 600 400" role="img" aria-label="شبكة نجمية من ثمانية اجهزة حول مجمع او مبدل"><g id="h-w"></g><g id="h-f"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="h-dev" role="group" aria-label="الجهاز المركزي"><button data-d="hub" aria-pressed="true">مجمع Hub</button><button data-d="sw" aria-pressed="false">مبدل Switch</button></div>
+   <div class="ctl"><label class="lab-l" for="h-from">من</label><select id="h-from"></select><label class="lab-l" for="h-to">الى</label><select id="h-to"></select><button class="btn" id="h-send">ارسل</button></div>
+   <div class="lab-l">او اضغط على جهاز ليصير هو المرسل.</div>
+   <div class="trio"><div>رسائل ارسلت<b id="h-n">0</b></div><div>نسخ غير مرغوبة<b id="h-bad">0</b></div><div>وصلت للمقصود<b id="h-ok">0</b></div></div>
+   <div class="msg" id="h-msg" aria-live="polite"></div>
+   <ul class="notes"><li><b>المجمع</b> لا يعرف وجهة البيانات فيرسلها لكل الاجهزة، فتنشأ حركة غير مرغوب فيها.</li><li><b>المبدل</b> يعرف الاجهزة المتصلة بمنافذه، فيرسلها للجهاز المقصود فقط.</li></ul>
+  </div>
+ </div>
+</section>
+
+<section id="p-rep" role="tabpanel" aria-labelledby="t-rep" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="p-svg" viewBox="0 0 600 300" role="img" aria-label="قابلو بين حاسوبين مع مكررات اشارة"><g id="p-w"></g></svg></div>
+  <div class="side">
+   <div id="p-f1"></div>
+   <div class="big" id="p-big"></div>
+   <div class="msg" id="p-msg" aria-live="polite"></div>
+   <ul class="notes"><li>الاشارة <b>تضعف كلما طال القابلو</b>. في قابلو UTP لا يتجاوز طول المقطع 100 m.</li><li><b>المكرر</b> يعمل في المستوى المادي: يكرر كل ما يصله ويعيد الاشارة قوية.</li></ul>
+  </div>
+ </div>
+</section>
+
+<section id="p-br" role="tabpanel" aria-labelledby="t-br" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="b-svg" viewBox="0 0 600 330" role="img" aria-label="شبكتان محليتان يربطهما جسر"><g id="b-w"></g><g id="b-f"></g></svg></div>
+  <div class="side">
+   <div class="ctl"><label class="lab-l" for="b-from">من</label><select id="b-from"></select><label class="lab-l" for="b-to">الى</label><select id="b-to"></select><button class="btn" id="b-send">ارسل</button><button class="btn ghost" id="b-rst">تصفير الجدول</button></div>
+   <div class="lab-l">جدول التوجيه داخل ذاكرة الجسر (Routing Table):</div>
+   <div class="scroll"><table><thead><tr><th>الجهاز</th><th>العنوان الفعلي</th><th>الجهة</th></tr></thead><tbody id="b-tb"></tbody></table></div>
+   <div class="trio"><div>اطارات عبرت<b id="b-fw">0</b></div><div>اطارات منعها الجسر<b id="b-fl">0</b></div><div>عناوين معروفة<b id="b-kn">0</b></div></div>
+   <div class="msg" id="b-msg" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section id="p-rt" role="tabpanel" aria-labelledby="t-rt" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="r-svg" viewBox="0 0 600 380" role="img" aria-label="شبكة واسعة من موجهات، يختار الموجه افضل مسار"><g id="r-w"></g><g id="r-f"></g></svg></div>
+  <div class="side">
+   <div><div class="lab-l">الوجهة</div><div class="seg" id="r-dst" role="group" aria-label="الشبكة المستلمة"><button data-t="B" aria-pressed="true">LAN B</button><button data-t="C" aria-pressed="false">LAN C</button></div></div>
+   <div class="lab-l">اضغط على اي وصلة لقطعها او ارجاعها، وشوف الموجه يبحث عن مسار ثاني.</div>
+   <div class="big" id="r-big"></div>
+   <div class="eq" id="r-eq"></div>
+   <div class="ctl"><button class="btn ghost" id="r-rst">ارجاع كل الوصلات</button></div>
+   <div class="msg" id="r-msg" aria-live="polite"></div>
+   <ul class="notes"><li>الارقام على الوصلات زمن التأخير (ms). الموجه يبحث عن <b>افضل واسرع مسار</b> بين المرسل والمستقبل.</li></ul>
+  </div>
+ </div>
+</section>
+
+<section id="p-cab" role="tabpanel" aria-labelledby="t-cab" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="k-svg" viewBox="0 0 600 330" role="img" aria-label="مقطع في القابلو المختار"><g id="k-w"></g></svg></div>
+  <div class="side">
+   <label class="lab-l" for="k-type">نوع القابلو</label>
+   <select id="k-type"></select>
+   <div class="scroll"><table><tbody id="k-tb"></tbody></table></div>
+   <div class="lab-l">صمم مقطعا وتأكد انه ضمن المواصفة:</div>
+   <div id="k-f1"></div>
+   <div class="msg" id="k-msg" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section id="p-fib" role="tabpanel" aria-labelledby="t-fib" hidden>
+ <div class="lab">
+  <div class="card stage"><svg id="f-svg" viewBox="0 0 600 320" role="img" aria-label="ضوء ينتقل داخل الليف الضوئي بالانعكاس الداخلي الكلي"><g id="f-w"></g><g id="f-f"></g></svg></div>
+  <div class="side">
+   <div class="seg" id="f-mode" role="group" aria-label="نوع الليف"><button data-m="multi" aria-pressed="true">متعدد النمط</button><button data-m="single" aria-pressed="false">احادي النمط</button></div>
+   <div id="f-f1"></div>
+   <div class="trio"><div>الزاوية الحرجة<b id="f-c"></b></div><div>زاوية السقوط<b id="f-a"></b></div><div>الضوء<b id="f-s"></b></div></div>
+   <div class="eq" id="f-eq"></div>
+   <div class="msg" id="f-msg" aria-live="polite"></div>
+   <ul class="notes"><li>شرط الانعكاس الداخلي الكلي: <b>معامل انكسار القلب اكبر من العاكس</b>، وزاوية السقوط اكبر من الزاوية الحرجة.</li></ul>
+  </div>
+ </div>
+</section>
+
+<section id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
+ <div class="lab">
+  <div class="card stage">
+   <div id="m-term" dir="ltr" style="background:#0C1622;color:#DDE7F0;border-radius:12px;padding:14px;font:14px/1.7 'Courier New',monospace;min-height:330px;overflow-x:auto;text-align:left">
+    <div id="m-out">Microsoft Windows [Version 10.0]<br><br></div>
+    <form id="m-form" style="display:flex;gap:6px;align-items:center"><label for="m-in" style="white-space:nowrap">C:\&gt;</label><input id="m-in" autocomplete="off" spellcheck="false" aria-label="اكتب الامر" style="flex:1;background:transparent;border:0;border-bottom:1px solid #345;color:#FFD166;font:16px 'Courier New',monospace;outline:none" placeholder="ipconfig /all"></form>
+   </div>
+  </div>
+  <div class="side">
+   <div class="lab-l">خطوات معرفة عنوان MAC لحاسوبك:</div>
+   <ol class="notes" id="m-steps" style="list-style:none"></ol>
+   <div class="ctl"><button class="btn ghost" id="m-new">بطاقة شبكة اخرى</button><button class="btn ghost" id="m-cls">مسح الشاشة</button></div>
+   <div class="big" id="m-big" style="font-size:clamp(22px,5vw,30px)"></div>
+   <div class="msg" id="m-msg" aria-live="polite"></div>
+   <ul class="notes"><li><b>MAC</b> عنوان فيزيائي فريد يربطه المصنع ببطاقة الشبكة، ولا تحمل بطاقة اخرى في العالم نفس العنوان.</li><li>العنوانات المعروضة هنا امثلة توضيحية.</li></ul>
+  </div>
+ </div>
+</section>
+
+<footer><span>اعداد: م. مجتبى فلاح حسن العلي</span><span>اعدادية ايليا المهنية</span></footer>
+</div>
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var speed=1;
+function el(tag,attrs,parent,txt){var e=document.createElementNS(NS,tag);for(var k in attrs){e.setAttribute(k,attrs[k])}if(txt!==undefined)e.textContent=txt;if(tag==='text'&&txt!==undefined&&!/[\u0600-\u06FF]/.test(txt)){e.setAttribute('direction','ltr');e.setAttribute('unicode-bidi','embed')}if(parent)parent.appendChild(e);return e}
+function say(box,html,tone){box.className='msg '+(tone||'');box.innerHTML=html}
+function setPressed(box,attr,val){$$('button',box).forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===val))})}
+function num(v,d){d=d===undefined?2:d;if(!isFinite(v))return '∞';var p=Math.pow(10,d);return String(Math.round(v*p)/p)}
+/* engineering format: value in base unit */
+function eng(v,u){return '\u2066'+eng0(v,u)+'\u2069'}
+function eng0(v,u){if(!isFinite(v))return '∞ '+u;var a=Math.abs(v),P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+  if(a===0)return '0 '+u;for(var i=0;i<P.length;i++){if(a>=P[i][0]*0.9995){return num(v/P[i][0],a/P[i][0]>=100?1:2)+' '+P[i][1]+u}}return num(v/1e-12,2)+' p'+u}
+/* number field: label + typed input (+ optional unit select) + slider. Typing any value works; slider stretches to it. */
+function field(box,o){
+  var w=document.createElement('div');w.className='fld';
+  var units=o.units||null,mult=units?units[o.unitIdx||0][1]:1;
+  w.innerHTML='<div class="top"><label></label><span class="numin"><input type="number" step="any" inputmode="decimal"></span></div><input type="range">';
+  var lab=w.querySelector('label'),inp=w.querySelector('input[type=number]'),sl=w.querySelector('input[type=range]'),ni=w.querySelector('.numin');
+  lab.textContent=o.label;var id='f'+Math.random().toString(36).slice(2,8);inp.id=id;lab.htmlFor=id;
+  sl.min=o.min;sl.max=o.max;sl.step=o.step||1;sl.value=o.value;inp.value=o.value;sl.setAttribute('aria-label',o.label);
+  if(o.lo!==undefined)inp.min=o.lo;if(o.hi!==undefined)inp.max=o.hi;
+  var sel=null;
+  if(units){sel=document.createElement('select');sel.setAttribute('aria-label','الوحدة');units.forEach(function(u,i){var op=document.createElement('option');op.textContent=u[0];op.value=i;sel.appendChild(op)});sel.value=o.unitIdx||0;ni.appendChild(sel)}
+  else if(o.unit){var sm=document.createElement('small');sm.textContent=o.unit;ni.appendChild(sm)}
+  box.appendChild(w);
+  var api={get:function(){return parseFloat(sl.value)*mult},raw:function(){return parseFloat(sl.value)},
+    set:function(v){if(v>+sl.max)sl.max=v;if(v<+sl.min)sl.min=v;sl.value=v;inp.value=v},el:w};
+  function fire(){o.on&&o.on(api.get())}
+  inp.addEventListener('input',function(){var v=parseFloat(inp.value);if(isNaN(v))return;
+    if(o.lo!==undefined&&v<o.lo)return;if(o.hi!==undefined&&v>o.hi)return;
+    if(v>+sl.max)sl.max=v;if(v<+sl.min)sl.min=v;if(Math.abs(v/(+sl.step||1)-Math.round(v/(+sl.step||1)))>1e-9)sl.step='any';sl.value=v;fire()});
+  inp.addEventListener('blur',function(){inp.value=sl.value});
+  sl.addEventListener('input',function(){inp.value=sl.value;fire()});
+  if(sel)sel.addEventListener('change',function(){mult=units[+sel.value][1];fire()});
+  return api}
+/* moving dots along polylines */
+function Flow(layer){
+  var items=[];
+  function posAt(it,d){var k=0,s=it.segs;while(k<s.length-1&&d>s[k]){d-=s[k];k++}var f=s[k]?Math.min(d/s[k],1):1,p=it.o.pts;return[p[k][0]+(p[k+1][0]-p[k][0])*f,p[k][1]+(p[k+1][1]-p[k][1])*f]}
+  return{set:function(list){layer.innerHTML='';items=list.map(function(o){var segs=[],total=0,i,dots=[];
+      for(i=1;i<o.pts.length;i++){var l=Math.hypot(o.pts[i][0]-o.pts[i-1][0],o.pts[i][1]-o.pts[i-1][1]);segs.push(l);total+=l}
+      for(i=0;i<o.count;i++){var c=el('circle',{r:o.r||4.5},layer);c.style.fill=o.color||'var(--e)';dots.push(c)}
+      return{o:o,segs:segs,total:total,dots:dots,off:0}})},
+    speedOf:function(i,v){if(items[i])items[i].o.speed=v},
+    tick:function(dt){items.forEach(function(it){if(!it.total)return;it.off=(it.off+Math.min(it.o.speed,320)*speed*dt*(reduce?.5:1))%it.total;
+      it.dots.forEach(function(c,k){var d=(it.off+k*it.total/it.dots.length)%it.total,p=posAt(it,d);c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.style.opacity=it.o.alpha===undefined?1:it.o.alpha})})}}}
+var ticks={},lastT=0,activeTab='';
+function loop(t){var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;if(ticks[activeTab])ticks[activeTab](dt);requestAnimationFrame(loop)}
+function tabsInit(names,def){
+  function show(name,push){if(names.indexOf(name)<0)name=def;
+    names.forEach(function(t){var on=t===name;$('#p-'+t).hidden=!on;$('#t-'+t).setAttribute('aria-selected',String(on))});activeTab=name;lastT=0;
+    if(push&&location.hash!=='#'+name){try{history.replaceState(null,'','#'+name)}catch(e){}}}
+  names.forEach(function(t){$('#t-'+t).addEventListener('click',function(){show(t,true)})});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),false)});
+  $('#spd')&&$('#spd').addEventListener('input',function(e){speed=parseFloat(e.target.value)});
+  show(location.hash.slice(1)||def,false);requestAnimationFrame(loop)}
+function pcIcon(g,x,y,s,col){s=s||1;
+  el('rect',{x:x-20*s,y:y-15*s,width:40*s,height:28*s,rx:4,fill:'var(--surface)',stroke:col||'var(--fg)','stroke-width':2.5},g);
+  el('rect',{x:x-15*s,y:y-10*s,width:30*s,height:17*s,rx:2,fill:'var(--surface2)'},g);
+  el('path',{d:'M'+(x-8*s)+' '+(y+14*s)+'H'+(x+8*s)+'L'+(x+12*s)+' '+(y+20*s)+'H'+(x-12*s)+'Z',fill:col||'var(--fg)'},g)}
+function animDot(layer,pts,dur,col,done){ /* moves a packet along pts, returns updater */
+  var c=el('rect',{width:16,height:12,rx:3,fill:col||'var(--amber)',stroke:'var(--fg)','stroke-width':1.5},layer),t=0,L=0,segs=[];
+  for(var i=1;i<pts.length;i++){var l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(l);L+=l}
+  return function(dt){t+=dt*speed/dur;var d=Math.min(1,t)*L,k=0;while(k<segs.length-1&&d>segs[k]){d-=segs[k];k++}
+    var f=segs[k]?Math.min(1,d/segs[k]):1,x=pts[k][0]+(pts[k+1][0]-pts[k][0])*f,y=pts[k][1]+(pts[k+1][1]-pts[k][1])*f;
+    c.setAttribute('x',x-8);c.setAttribute('y',y-6);if(t>=1){c.remove();done&&done();return false}return true}}
+
+/* ===================== 1. HUB / SWITCH ===================== */
+(function(){
+  var W=$('#h-w'),L=$('#h-f'),dev='hub',from=0,to=4,anims=[],busy=false,cnt={n:0,bad:0,ok:0},state={};
+  var P=[];for(var i=0;i<8;i++){var a=-Math.PI/2+i*Math.PI/4;P.push([300+Math.cos(a)*160,200+Math.sin(a)*150])}
+  var MAC=['A1','B2','C3','D4','E5','F6','17','28'].map(function(s,i){return '00-1A-2B-3C-4D-'+s});
+  ['h-from','h-to'].forEach(function(id){var s=$('#'+id);for(var i=0;i<8;i++){var o=document.createElement('option');o.value=i;o.textContent='جهاز '+(i+1);s.appendChild(o)}});
+  $('#h-from').value=0;$('#h-to').value=4;
+  function draw(){
+    W.innerHTML='';
+    P.forEach(function(p,i){var col=state[i]==='ok'?'var(--good)':state[i]==='bad'?'var(--bad)':i===from?'var(--amber)':'var(--line)';
+      el('line',{x1:300,y1:200,x2:p[0],y2:p[1],stroke:state[i]?col:'var(--wire)','stroke-width':state[i]?4:3},W)});
+    el('rect',{x:240,y:176,width:120,height:48,rx:10,fill:dev==='hub'?'var(--fg)':'var(--accent)'},W);
+    el('text',{x:300,y:206,'class':'lbl',style:'fill:'+(dev==='hub'?'var(--bg)':'var(--accent-fg)')+';stroke:none'},W,dev==='hub'?'Hub':'Switch');
+    for(var k=0;k<8;k++)el('circle',{cx:250+k*14.3,cy:218,r:2.6,fill:state[k]?'var(--amber)':'#7FA3C7'},W);
+    P.forEach(function(p,i){var g=el('g',{'class':'clk',tabindex:0,role:'button','aria-label':'جهاز '+(i+1)},W);
+      el('circle',{cx:p[0],cy:p[1],r:30,fill:'transparent'},g);
+      var col=i===from?'var(--amber)':i===to?'var(--accent)':null;pcIcon(g,p[0],p[1]-4,1,col);
+      el('text',{x:p[0],y:p[1]+36,'class':'lbl sm'},g,(i+1)+(i===from?' مرسل':i===to?' مستقبل':''));
+      if(state[i]==='bad')el('text',{x:p[0]+26,y:p[1]-20,'class':'lbl',style:'fill:var(--bad)'},g,'✗');
+      if(state[i]==='ok')el('text',{x:p[0]+26,y:p[1]-20,'class':'lbl',style:'fill:var(--good)'},g,'✓');
+      g.addEventListener('click',function(){if(busy)return;if(i===to)to=from;from=i;$('#h-from').value=from;$('#h-to').value=to;state={};draw()});
+      g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new Event('click'))}})});
+    if(dev==='sw'){el('text',{x:300,y:250,'class':'lbl sm'},W,'يعرف: المنفذ '+(to+1)+' ← '+MAC[to])}
+  }
+  function send(){
+    if(busy)return;from=+$('#h-from').value;to=+$('#h-to').value;
+    if(from===to){say($('#h-msg'),'اختار جهازين مختلفين للمرسل والمستقبل.','bad');return}
+    busy=true;state={};draw();
+    anims.push(animDot(L,[P[from],[300,200]],.7,'var(--amber)',function(){
+      var targets=dev==='hub'?P.map(function(_,i){return i}).filter(function(i){return i!==from}):[to],left=targets.length;
+      targets.forEach(function(i){anims.push(animDot(L,[[300,200],P[i]],.7,i===to?'var(--good)':'var(--bad)',function(){
+        state[i]=i===to?'ok':'bad';if(i===to)cnt.ok++;else cnt.bad++;draw();
+        if(--left===0){busy=false;cnt.n++;show()}}))})}));
+  }
+  function show(){
+    $('#h-n').textContent=cnt.n;$('#h-bad').textContent=cnt.bad;$('#h-ok').textContent=cnt.ok;
+    if(dev==='hub')say($('#h-msg'),'<b>المجمع</b> كبّر الاشارة وارسلها الى <b>الاجهزة السبعة</b>؛ الجهاز '+(to+1)+' استلمها، و6 اجهزة استلمت نسخة لا تخصها واهملتها.','bad');
+    else say($('#h-msg'),'<b>المبدل</b> عرف ان الجهاز '+(to+1)+' على المنفذ '+(to+1)+'، فارسلها له <b>فقط</b> وبقيت الاجهزة الاخرى حرة.','good');
+  }
+  $('#h-send').addEventListener('click',send);
+  $('#h-from').addEventListener('change',function(){from=+this.value;state={};draw()});$('#h-to').addEventListener('change',function(){to=+this.value;state={};draw()});
+  $('#h-dev').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||busy)return;dev=b.getAttribute('data-d');setPressed($('#h-dev'),'data-d',dev);state={};draw();
+    say($('#h-msg'),dev==='hub'?'اضغط <b>ارسل</b> وشوف المجمع يوزع الرسالة على الكل.':'اضغط <b>ارسل</b> وشوف المبدل يوجه الرسالة للمقصود فقط.')});
+  ticks.hub=function(dt){var cur=anims;anims=[];cur.forEach(function(a){if(a(dt))anims.push(a)})};
+  draw();say($('#h-msg'),'اختار المرسل والمستقبل واضغط <b>ارسل</b>. بعدها بدّل الى المبدل وقارن.');
+})();
+
+/* ===================== 2. REPEATER ===================== */
+(function(){
+  var W=$('#p-w'),Lm=180,nR=0,ph=0,MAXSEG=100,TH=0.3,k=-Math.log(TH)/MAXSEG;
+  var box=$('#p-f1');
+  field(box,{label:'طول القابلو',unit:'m',min:10,max:500,step:10,value:180,lo:1,on:function(v){Lm=v;draw()}});
+  var fR=field(box,{label:'عدد المكررات',unit:'',min:0,max:6,step:1,value:0,lo:0,hi:20,on:function(v){nR=Math.round(v);draw()}});
+  var x0=80,x1=520,wave;
+  function amp(d){var seg=Lm/(nR+1),r=d%seg;if(d>=Lm-1e-9)r=Lm-seg*nR;return Math.exp(-k*Math.min(r,d===Lm?seg:r))}
+  function draw(){
+    W.innerHTML='';
+    pcIcon(W,40,150,1.2);pcIcon(W,560,150,1.2);el('text',{x:40,y:200,'class':'lbl sm'},W,'المرسل');el('text',{x:560,y:200,'class':'lbl sm'},W,'المستقبل');
+    el('line',{x1:x0-10,y1:150,x2:x1+10,y2:150,stroke:'var(--wire)','stroke-width':6,'stroke-linecap':'round'},W);
+    var seg=Lm/(nR+1);
+    for(var i=1;i<=nR;i++){var x=x0+(x1-x0)*i/(nR+1);el('rect',{x:x-22,y:134,width:44,height:32,rx:7,fill:'var(--amber)',stroke:'var(--fg)','stroke-width':2},W);el('text',{x:x,y:155,'class':'lbl',style:'font-size:11px;stroke:none;fill:#0B2545'},W,'R')}
+    for(i=0;i<=Math.min(10,Math.floor(Lm/50));i++){var d=i*50;if(d>Lm)break;var xx=x0+(x1-x0)*d/Lm;el('line',{x1:xx,y1:236,x2:xx,y2:244,'class':'axis'},W);el('text',{x:xx,y:262,'class':'lbl sm'},W,d+' m')}
+    el('line',{x1:x0,y1:240,x2:x1,y2:240,'class':'axis'},W);
+    var yTh=90-60*TH;el('line',{x1:x0,y1:yTh,x2:x1,y2:yTh,stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'5 5'},W);
+    el('text',{x:x1,y:yTh-6,'class':'lbl sm','text-anchor':'end'},W,'اقل اشارة مقبولة');
+    wave=el('path',{fill:'none',stroke:'var(--accent)','stroke-width':2.5},W);
+    var env=[];for(i=0;i<=200;i++){var dd=Lm*i/200,a=endAmp(dd);env.push((x0+(x1-x0)*i/200).toFixed(1)+','+(90-60*a).toFixed(1))}
+    el('polyline',{points:env.join(' '),fill:'none',stroke:'var(--amber)','stroke-width':2},W);
+    var end=endAmp(Lm),ok=end>=TH-1e-9;
+    $('#p-big').textContent='قوة الاشارة عند المستقبل: '+Math.round(end*100)+'%';
+    var need=Math.max(0,Math.ceil(Lm/MAXSEG)-1);
+    if(ok)say($('#p-msg'),'<b>الاشارة وصلت واضحة.</b> طول كل مقطع '+num(seg,1)+' m'+(nR?' بعد اضافة '+nR+' مكرر':'')+' وهو ضمن حد 100 m.','good');
+    else say($('#p-msg'),'<b>الاشارة ضعيفة جدا</b> عند المستقبل لان المقطع '+num(seg,1)+' m اطول من 100 m. تحتاج على الاقل <b>'+need+'</b> مكرر.','bad');
+    if(Lm>500)say($('#p-msg'),$('#p-msg').innerHTML+'<br>تنبيه: اقصى مسافة لشبكة UTP بالمنهج 500 m.',ok?'good':'bad');
+  }
+  function endAmp(d){var seg=Lm/(nR+1),r=d-seg*Math.min(nR,Math.floor(d/seg-1e-9));return Math.exp(-k*r)}
+  ticks.rep=function(dt){ph+=dt*speed*6;if(!wave)return;var p='';for(var i=0;i<=220;i++){var dd=Lm*i/220,a=endAmp(dd),x=x0+(x1-x0)*i/220;p+=(i?'L':'M')+x.toFixed(1)+' '+(90-60*a*Math.sin(i*.55-ph)).toFixed(1)}wave.setAttribute('d',p)};
+  draw();
+})();
+
+/* ===================== 3. BRIDGE ===================== */
+(function(){
+  var W=$('#b-w'),Lr=$('#b-f'),anims=[],busy=false,tbl={},cnt={fw:0,fl:0};
+  var D=[{n:'A',s:1,x:80},{n:'B',s:1,x:160},{n:'C',s:1,x:240},{n:'D',s:2,x:360},{n:'E',s:2,x:440},{n:'F',s:2,x:520}];
+  D.forEach(function(d,i){d.mac='00-0C-29-11-22-'+(31+i)});
+  ['b-from','b-to'].forEach(function(id){var s=$('#'+id);D.forEach(function(d,i){var o=document.createElement('option');o.value=i;o.textContent=d.n+' (LAN '+d.s+')';s.appendChild(o)})});
+  $('#b-from').value=0;$('#b-to').value=4;var hot={};
+  function draw(){
+    W.innerHTML='';
+    [[30,280,'LAN 1'],[320,570,'LAN 2']].forEach(function(z,i){el('rect',{x:z[0],y:40,width:z[1]-z[0],height:200,rx:16,fill:'var(--surface2)'},W);el('text',{x:(z[0]+z[1])/2,y:66,'class':'lbl ac'},W,z[2])});
+    el('line',{x1:60,y1:200,x2:270,y2:200,stroke:hot.l1?'var(--amber)':'var(--wire)','stroke-width':5},W);
+    el('line',{x1:330,y1:200,x2:540,y2:200,stroke:hot.l2?'var(--amber)':'var(--wire)','stroke-width':5},W);
+    el('line',{x1:270,y1:200,x2:330,y2:200,stroke:'var(--wire)','stroke-width':5},W);
+    D.forEach(function(d){el('line',{x1:d.x,y1:140,x2:d.x,y2:200,stroke:'var(--wire)','stroke-width':3},W);pcIcon(W,d.x,120,1);el('text',{x:d.x,y:96,'class':'lbl'},W,d.n)});
+    el('rect',{x:262,y:180,width:76,height:40,rx:9,fill:'var(--accent)'},W);el('text',{x:300,y:205,'class':'lbl',style:'fill:var(--accent-fg);stroke:none'},W,'Bridge');
+    el('text',{x:300,y:290,'class':'lbl sm'},W,'الجسر يقرر: يعبّر الاطار للجهة الثانية او يمنعه');
+    var tb=$('#b-tb');tb.innerHTML='';var keys=Object.keys(tbl);
+    if(!keys.length)tb.innerHTML='<tr><td colspan="3" style="color:var(--muted)">فارغ: الجسر يتعلم العناوين من الاطارات التي تمر به</td></tr>';
+    keys.forEach(function(k){var d=D[k],tr=document.createElement('tr');tr.innerHTML='<td>'+d.n+'</td><td style="direction:ltr">'+d.mac+'</td><td>LAN '+d.s+'</td>';tb.appendChild(tr)});
+    $('#b-fw').textContent=cnt.fw;$('#b-fl').textContent=cnt.fl;$('#b-kn').textContent=keys.length;
+  }
+  function send(){
+    if(busy)return;var a=+$('#b-from').value,b=+$('#b-to').value;if(a===b){say($('#b-msg'),'اختار جهازين مختلفين.','bad');return}
+    busy=true;var S=D[a],T=D[b];hot={};hot['l'+S.s]=1;draw();
+    var known=tbl[b]!==undefined;tbl[a]=1;
+    var bx=S.s===1?262:338;
+    anims.push(animDot(Lr,[[S.x,140],[S.x,200],[bx,200]],.8,'var(--amber)',function(){
+      var cross=known?T.s!==S.s:true;
+      if(!cross){cnt.fl++;hot={};draw();busy=false;
+        say($('#b-msg'),'الجسر يعرف ان <b>'+T.n+'</b> في نفس الشبكة (LAN '+S.s+')، <b>فمنع الاطار من العبور</b>. وصل الجهاز '+T.n+' مباشرة، والشبكة الثانية بقت هادئة.','good');return}
+      cnt.fw++;var ex=S.s===1?338:262;hot['l'+(S.s===1?2:1)]=1;draw();
+      var tgt=known||T.s!==S.s?T:null;
+      anims.push(animDot(Lr,[[ex,200],[(tgt||T).s!==S.s?(tgt||T).x:(S.s===1?450:150),200],[(tgt||T).s!==S.s?(tgt||T).x:(S.s===1?450:150),140]],.8,'var(--amber)',function(){
+        hot={};draw();busy=false;
+        if(known)say($('#b-msg'),'الجسر وجد <b>'+T.n+'</b> في جدوله على LAN '+T.s+'، فعبّر الاطار للجهة الثانية فقط.','good');
+        else if(T.s!==S.s)say($('#b-msg'),'<b>'+T.n+'</b> غير معروف بعد، فعبّر الجسر الاطار للجهة الثانية وسجل عنوان <b>'+S.n+'</b> بجدوله. ارسل مرة ثانية وشوف الفرق.');
+        else say($('#b-msg'),'<b>'+T.n+'</b> غير معروف بعد، فعبّر الجسر الاطار احتياطا. لما يرسل '+T.n+' اي اطار، يتعلم الجسر مكانه ويمنع العبور غير اللازم.')}))}))
+  }
+  $('#b-send').addEventListener('click',send);
+  $('#b-rst').addEventListener('click',function(){if(busy)return;tbl={};cnt={fw:0,fl:0};draw();say($('#b-msg'),'الجدول فارغ. ارسل اطارات وشوف الجسر يتعلم.')});
+  ticks.br=function(dt){var cur=anims;anims=[];cur.forEach(function(a){if(a(dt))anims.push(a)})};
+  draw();say($('#b-msg'),'ارسل اطارا من A الى B (نفس الشبكة)، ثم من A الى E (الشبكة الثانية)، وراقب جدول الجسر.');
+})();
+
+/* ===================== 4. ROUTER ===================== */
+(function(){
+  var W=$('#r-w'),Lr=$('#r-f'),dst='B',anims=[];
+  var N={R1:[110,190],R2:[240,90],R3:[240,290],R4:[380,90],R5:[380,290],R6:[500,190]};
+  var E=[['R1','R2',12],['R1','R3',8],['R2','R4',10],['R3','R5',25],['R2','R3',6],['R4','R6',9],['R5','R6',7],['R3','R4',30],['R4','R5',5]];
+  var cut={};
+  function path(src,goal){var dist={},prev={},Q=Object.keys(N);Q.forEach(function(k){dist[k]=Infinity});dist[src]=0;
+    while(Q.length){Q.sort(function(a,b){return dist[a]-dist[b]});var u=Q.shift();if(dist[u]===Infinity)break;
+      E.forEach(function(e,i){if(cut[i])return;var v=e[0]===u?e[1]:e[1]===u?e[0]:null;if(!v)return;var nd=dist[u]+e[2];if(nd<dist[v]){dist[v]=nd;prev[v]=u}})}
+    if(dist[goal]===Infinity)return null;var p=[goal];while(p[0]!==src)p.unshift(prev[p[0]]);return{p:p,d:dist[goal]}}
+  function draw(){
+    W.innerHTML='';Lr.innerHTML='';anims=[];
+    var goal=dst==='B'?'R6':'R5',r=path('R1',goal),on={};
+    if(r)for(var i=1;i<r.p.length;i++){on[r.p[i-1]+r.p[i]]=1;on[r.p[i]+r.p[i-1]]=1}
+    E.forEach(function(e,i){var a=N[e[0]],b=N[e[1]],act=on[e[0]+e[1]],g=el('g',{'class':'clk',tabindex:0,role:'button','aria-label':'وصلة '+e[0]+' '+e[1]},W);
+      el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'transparent','stroke-width':22},g);
+      el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:cut[i]?'var(--bad)':act?'var(--amber)':'var(--wire)','stroke-width':act?6:3,'stroke-dasharray':cut[i]?'6 6':'0'},g);
+      var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;el('rect',{x:mx-22,y:my-12,width:44,height:22,rx:6,fill:'var(--surface)',stroke:'var(--line)'},g);
+      el('text',{x:mx,y:my+4,'class':'lbl sm',style:'stroke:none'},g,cut[i]?'✗':e[2]+' ms');
+      g.addEventListener('click',function(){cut[i]=!cut[i];draw()});
+      g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();cut[i]=!cut[i];draw()}})});
+    Object.keys(N).forEach(function(k){var p=N[k];el('circle',{cx:p[0],cy:p[1],r:22,fill:'var(--fg)'},W);el('text',{x:p[0],y:p[1]+5,'class':'lbl',style:'fill:var(--bg);stroke:none;font-size:13px'},W,k)});
+    [['LAN A',30,190,'R1'],['LAN B',575,190,'R6'],['LAN C',470,345,'R5']].forEach(function(l){var p=N[l[3]];el('line',{x1:l[1],y1:l[2],x2:p[0],y2:p[1],stroke:'var(--accent)','stroke-width':3,'stroke-dasharray':'4 4'},W);
+      el('rect',{x:l[1]-28,y:l[2]-16,width:56,height:32,rx:8,fill:'var(--accent)'},W);el('text',{x:l[1],y:l[2]+5,'class':'lbl',style:'fill:var(--accent-fg);stroke:none;font-size:12px'},W,l[0])});
+    if(r){$('#r-big').textContent=r.d+' ms';$('#r-eq').innerHTML='LAN A → '+r.p.join(' → ')+' → LAN '+dst+'<br>'+r.p.slice(1).map(function(n,i){var a=r.p[i];var e=E.filter(function(x){return (x[0]===a&&x[1]===n)||(x[1]===a&&x[0]===n)})[0];return e[2]}).join(' + ')+' = <b>'+r.d+' ms</b>';
+      say($('#r-msg'),'الموجه اختار <b>اسرع مسار</b> ('+(r.p.length-1)+' وصلات، '+r.d+' ms). اقطع وصلة من المسار الاصفر وشوف شلون يلكه بديل.','good');
+      var pts=[[30,190]].concat(r.p.map(function(k){return N[k]})).concat([dst==='B'?[575,190]:[470,345]]);
+      (function rep(){anims.push(animDot(Lr,pts,2.2,'var(--amber)',rep))})()}
+    else{$('#r-big').textContent='لا يوجد مسار';$('#r-eq').innerHTML='—';say($('#r-msg'),'كل المسارات <b>مقطوعة</b>: ما يكدر الموجه يوصل البيانات. ارجع وصلة.','bad')}
+  }
+  $('#r-dst').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;dst=b.getAttribute('data-t');setPressed($('#r-dst'),'data-t',dst);draw()});
+  $('#r-rst').addEventListener('click',function(){cut={};draw()});
+  ticks.rt=function(dt){var cur=anims;anims=[];cur.forEach(function(a){if(a(dt))anims.push(a)})};
+  draw();
+})();
+
+/* ===================== 5. CABLES ===================== */
+(function(){
+  var W=$('#k-w'),sel=$('#k-type'),segL=150,nodes=20;
+  var T=[
+    {n:'محوري سميك 10Base5 (Thick net)',k:'coax',d:'10 mm',rate:'10 Mbps',mech:'Baseband',span:2500,seg:500,nodes:100,thick:1},
+    {n:'محوري رفيع 10Base2 (Thin net)',k:'coax',d:'5 mm',rate:'10 Mbps',mech:'Baseband',span:925,seg:185,nodes:30,thick:.6},
+    {n:'محوري 10Broad36',k:'coax',d:'1.0 - 0.4 cm',rate:'10 Mbps',mech:'Broadband',span:3600,seg:1800,nodes:null,thick:.8},
+    {n:'مجدول UTP (10Base-T)',k:'utp',d:'0.4 - 0.6 cm',rate:'10 Mbps الى Gigabit',mech:'Baseband',span:500,seg:100,nodes:null},
+    {n:'مجدول STP (محمي)',k:'stp',d:'—',rate:'—',mech:'—',span:null,seg:100,nodes:null,note:'اكثر مقاومة للتشويش لكنه اعلى كلفة'},
+    {n:'ليف ضوئي احادي النمط',k:'sm',d:'قلب 10 µm',rate:'حتى 2 Gbps',mech:'ثنائي الليزر LD · 1310 - 1550 nm',span:3000,seg:3000,nodes:null,note:'الشبكات الواسعة وبين المباني، اغلى'},
+    {n:'ليف ضوئي متعدد النمط',k:'mm',d:'قلب 50 µm او اكبر',rate:'حتى 2 Gbps',mech:'الثنائي الباعث للضوء LED · 850 - 1300 nm',span:2000,seg:2000,nodes:null,note:'الشبكات المحلية، ارخص'}];
+  T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t.n;sel.appendChild(o)});
+  var box=$('#k-f1');
+  field(box,{label:'طول المقطع',unit:'m',min:10,max:2000,step:10,value:150,lo:1,on:function(v){segL=v;check()}});
+  var fN=field(box,{label:'عدد العقد في المقطع',unit:'',min:1,max:120,step:1,value:20,lo:1,on:function(v){nodes=Math.round(v);check()}});
+  function draw(){
+    var t=T[+sel.value];W.innerHTML='';var cx=170,cy=165;
+    if(t.k==='coax'){var s=t.thick;[[110*s+30,'#2F3B4A','الغلاف PVC'],[92*s+24,'#B8C4D0','الشبكة الشعرية'],[72*s+18,'#FDE9B8','العازل'],[16+10*s,'#C2410C','الموصل النحاسي']].forEach(function(l,i){el('circle',{cx:cx,cy:cy,r:l[0],fill:l[1]},W);el('line',{x1:cx+l[0]*.7,y1:cy-l[0]*.7+(i*4),x2:360,y2:60+i*62,stroke:'var(--fg)','stroke-width':1.5},W);el('text',{x:372,y:65+i*62,'class':'lbl','text-anchor':'start'},W,l[2])})}
+    else if(t.k==='utp'||t.k==='stp'){if(t.k==='stp')el('circle',{cx:cx,cy:cy,r:118,fill:'#B8C4D0'},W);el('circle',{cx:cx,cy:cy,r:t.k==='stp'?104:118,fill:'#5C7080'},W);
+      [['#F97316','#fff'],['#2563EB','#fff'],['#2F9E44','#fff'],['#8B4513','#fff']].forEach(function(p,i){var a=i*Math.PI/2+Math.PI/4,x=cx+Math.cos(a)*48,y=cy+Math.sin(a)*48;el('circle',{cx:x-12,cy:y,r:15,fill:p[0],stroke:'#fff','stroke-width':2},W);el('circle',{cx:x+12,cy:y,r:15,fill:p[1],stroke:p[0],'stroke-width':4},W)});
+      el('text',{x:400,y:120,'class':'lbl'},W,'4 ازواج مبرومة');el('text',{x:400,y:150,'class':'lbl sm'},W,'البرم يلغي التداخل الكهرومغناطيسي');if(t.k==='stp')el('text',{x:400,y:180,'class':'lbl sm'},W,'مع غلاف حماية معدني')}
+    else{var core=t.k==='sm'?10:46;[[110,'#2F3B4A','الغطاء الواقي'],[80,'#9FD3DD','العاكس Cladding'],[core,'#EAF7FA','القلب Core']].forEach(function(l,i){el('circle',{cx:cx,cy:cy,r:l[0],fill:l[1],stroke:i===2?'var(--bad)':'none','stroke-width':2},W);el('text',{x:372,y:85+i*62,'class':'lbl','text-anchor':'start'},W,l[2])});el('circle',{cx:cx,cy:cy,r:Math.max(3,core*.4),fill:'var(--amber)'},W)}
+    el('text',{x:cx,y:318,'class':'lbl sm'},W,'مقطع عرضي (للتوضيح)');
+    var rows=[['القطر',t.d],['معدل النقل',t.rate],['الالية / المصدر',t.mech],['اقصى مسافة للشبكة',t.span?t.span+' m':'—'],['اقصى طول للمقطع',t.seg?t.seg+' m':'—'],['عدد العقد في المقطع',t.nodes?t.nodes+' عقدة':'—']];
+    if(t.note)rows.push(['ملاحظة',t.note]);
+    $('#k-tb').innerHTML=rows.map(function(r){return '<tr><th style="width:42%">'+r[0]+'</th><td>'+r[1]+'</td></tr>'}).join('');
+    fN.el.hidden=!t.nodes;check()
+  }
+  function check(){var t=T[+sel.value],bad=[];
+    if(t.seg&&segL>t.seg)bad.push('طول المقطع '+num(segL)+' m اكبر من الحد ('+t.seg+' m)');
+    if(t.nodes&&nodes>t.nodes)bad.push('عدد العقد '+nodes+' اكبر من الحد ('+t.nodes+')');
+    if(bad.length)say($('#k-msg'),'<b>غير مطابق:</b> '+bad.join('، و')+'.'+(t.k==='utp'||t.k==='stp'?' استخدم مكرر او مبدل لتقسيم المسافة.':''),'bad');
+    else say($('#k-msg'),'<b>مطابق للمواصفة:</b> المقطع '+num(segL)+' m'+(t.nodes?' و'+nodes+' عقدة':'')+' ضمن حدود '+t.n+'.','good')}
+  sel.addEventListener('change',draw);draw();
+})();
+
+/* ===================== 6. FIBER ===================== */
+(function(){
+  var W=$('#f-w'),Lr=$('#f-f'),mode='multi',ang=85,n1=1.48,n2=1.46,ph=0,ray=null,pulse=null,len=0,segs=[];
+  var box=$('#f-f1');
+  field(box,{label:'زاوية السقوط على الحد بين القلب والعاكس',unit:'°',min:40,max:89,step:1,value:85,lo:1,hi:89.9,on:function(v){ang=v;draw()}});
+  field(box,{label:'معامل انكسار القلب n1',unit:'',min:1.3,max:1.7,step:0.01,value:1.48,lo:1,on:function(v){n1=v;draw()}});
+  field(box,{label:'معامل انكسار العاكس n2',unit:'',min:1.3,max:1.7,step:0.01,value:1.46,lo:1,on:function(v){n2=v;draw()}});
+  function draw(){
+    W.innerHTML='';Lr.innerHTML='';
+    var h=mode==='multi'?70:14,cy=150,top=cy-h/2,bot=cy+h/2,x0=20,x1=580;
+    el('rect',{x:x0,y:40,width:x1-x0,height:220,rx:20,fill:'#2F3B4A'},W);
+    el('rect',{x:x0,y:70,width:x1-x0,height:160,fill:'#9FD3DD'},W);
+    el('rect',{x:x0,y:top,width:x1-x0,height:h,fill:'#EAF7FA'},W);
+    el('text',{x:300,y:58,'class':'lbl',style:'fill:#fff;stroke:none;font-size:12px'},W,'الغطاء الواقي');
+    el('text',{x:300,y:88,'class':'lbl sm',style:'stroke:none;fill:#0B2545'},W,'العاكس n2 = '+num(n2,3));
+    el('text',{x:300,y:mode==='multi'?bot-8:bot+22,'class':'lbl sm',style:'stroke:none;fill:#0B2545'},W,'القلب n1 = '+num(n1,3));
+    var tir=n1>n2&&Math.sin(ang*Math.PI/180)>=n2/n1,crit=n1>n2?Math.asin(n2/n1)*180/Math.PI:null;
+    var pts=[];
+    if(mode==='single'){pts=[[x0,cy],[x1,cy]];tir=true}
+    else{var th=(90-ang)*Math.PI/180,dx=h/Math.tan(Math.max(th,0.01)),x=x0,y=cy,dir=-1;pts.push([x,y]);
+      var first=true;
+      while(x<x1){var dy=first?h/2:h,nx=x+(first?dx/2:dx);if(nx>x1){var f=(x1-x)/(nx-x);pts.push([x1,y+dir*dy*f]);break}
+        y=y+dir*dy;x=nx;pts.push([x,y]);first=false;
+        if(!tir){var ex=x+60*Math.tan(Math.asin(Math.min(1,n1/n2*Math.sin(ang*Math.PI/180)))),ey=dir<0?40:260;pts.push([Math.min(x1,x+Math.abs(ey-y)/Math.max(.2,Math.tan(th))),ey]);break}
+        dir=-dir}}
+    ray=el('polyline',{points:pts.map(function(p){return p.join(',')}).join(' '),fill:'none',stroke:'var(--bad)','stroke-width':3,'stroke-linejoin':'round',opacity:.9},W);
+    if(!tir&&mode==='multi'){var lp=pts[pts.length-1];el('text',{x:lp[0],y:lp[1]+(lp[1]<100?-6:18),'class':'lbl',style:'fill:var(--bad)'},W,'الضوء تسرّب')}
+    segs=[];len=0;for(var i=1;i<pts.length;i++){var l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push([pts[i-1],pts[i],l]);len+=l}
+    pulse=el('circle',{r:7,fill:'var(--amber)',stroke:'#fff','stroke-width':2},Lr);
+    $('#f-c').textContent=crit===null?'—':num(crit,1)+'°';$('#f-a').textContent=mode==='single'?'—':num(ang,1)+'°';$('#f-s').textContent=tir?'ينحصر':'يتسرب';
+    $('#f-eq').innerHTML=n1>n2?'sin θc = n2 ÷ n1 = '+num(n2,3)+' ÷ '+num(n1,3)+' = '+num(n2/n1,4)+'<br>θc = <b>'+num(crit,1)+'°</b>':'n1 ≤ n2 : <b>لا يحدث انعكاس داخلي كلي</b>';
+    if(mode==='single')say($('#f-msg'),'<b>احادي النمط:</b> القلب صغير جدا (حوالي 10 µm) فينتقل الضوء بنمط واحد تقريبا بخط مستقيم، لذلك يوصل لمسافات اطول (حتى 3000 m) ومصدره ليزر.','good');
+    else if(n1<=n2)say($('#f-msg'),'معامل انكسار القلب يجب ان يكون <b>اكبر</b> من العاكس، والا يخرج الضوء من القلب.','bad');
+    else if(tir)say($('#f-msg'),'زاوية السقوط '+num(ang,1)+'° اكبر من الحرجة '+num(crit,1)+'°: <b>انعكاس داخلي كلي</b> ويبقى الضوء محصورا في القلب.','good');
+    else say($('#f-msg'),'زاوية السقوط '+num(ang,1)+'° اصغر من الحرجة '+num(crit,1)+'°: الضوء <b>ينكسر ويتسرب</b> الى العاكس فتضعف الاشارة.','bad');
+  }
+  ticks.fib=function(dt){if(!pulse||!len)return;ph=(ph+dt*speed*180)%len;var d=ph;for(var i=0;i<segs.length;i++){if(d<=segs[i][2]){var f=d/segs[i][2];pulse.setAttribute('cx',segs[i][0][0]+(segs[i][1][0]-segs[i][0][0])*f);pulse.setAttribute('cy',segs[i][0][1]+(segs[i][1][1]-segs[i][0][1])*f);return}d-=segs[i][2]}};
+  $('#f-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.getAttribute('data-m');setPressed($('#f-mode'),'data-m',mode);draw()});
+  draw();
+})();
+
+/* ===================== 7. MAC ===================== */
+(function(){
+  var V=[['Intel','8C-8D-28'],['Realtek','00-E0-4C'],['TP-Link','50-C7-BF'],['Qualcomm Atheros','9C-B6-D0'],['Broadcom','00-10-18']];
+  var cur,steps=['نضغط Start بالفأرة','نضغط Run','نكتب cmd','نضغط OK','نكتب ipconfig /all ثم Enter'];
+  function hex(){return ('0'+Math.floor(Math.random()*256).toString(16).toUpperCase()).slice(-2)}
+  function newCard(){var v=V[Math.floor(Math.random()*V.length)];cur={v:v[0],oui:v[1],mac:v[1]+'-'+hex()+'-'+hex()+'-'+hex()};$('#m-big').textContent='';
+    say($('#m-msg'),'اكتب الامر <b>ipconfig /all</b> بالشاشة السوداء واضغط Enter.')}
+  function stepsDraw(done){$('#m-steps').innerHTML=steps.map(function(s,i){return '<li style="'+(i<done?'color:var(--good)':'')+'">'+(i+1)+'. '+s+(i<done?' ✓':'')+'</li>'}).join('')}
+  function out(html){var d=document.createElement('div');d.innerHTML=html;$('#m-out').appendChild(d);$('#m-term').scrollTop=1e6}
+  function esc(s){return s.replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  $('#m-form').addEventListener('submit',function(e){e.preventDefault();var raw=$('#m-in').value,c=raw.trim().toLowerCase().replace(/\s+/g,' ');$('#m-in').value='';
+    out('C:\\&gt; '+esc(raw));
+    if(c==='ipconfig /all'||c==='ipconfig/all'){
+      out('<br>Ethernet adapter Ethernet:<br>&nbsp;&nbsp; Description . . . . . . . : '+cur.v+' Ethernet Controller<br>&nbsp;&nbsp; <span style="color:#FFD166">Physical Address. . . . . : '+cur.mac+'</span><br>&nbsp;&nbsp; IPv4 Address. . . . . . . : 192.168.1.'+(10+Math.floor(Math.random()*90))+'<br>&nbsp;&nbsp; Subnet Mask . . . . . . . : 255.255.255.0<br><br>');
+      stepsDraw(5);$('#m-big').textContent=cur.mac;
+      say($('#m-msg'),'هذا هو <b>العنوان الفيزيائي</b> امام Physical Address. اول 3 اجزاء (<span dir="ltr">'+cur.oui+'</span>) رقم المصنع ('+cur.v+')، والـ 3 الاخيرة رقم البطاقة نفسها.','good')}
+    else if(c==='ipconfig'){out('<br>Ethernet adapter Ethernet:<br>&nbsp;&nbsp; IPv4 Address. . . . . . . : 192.168.1.20<br><br>');say($('#m-msg'),'الامر بدون <b>/all</b> ما يعرض العنوان الفيزيائي. ضيف فراغ ثم <b>/all</b>.','bad')}
+    else if(c==='cls'){$('#m-out').innerHTML=''}
+    else if(c){out('\''+esc(raw.trim())+'\' is not recognized as an internal or external command.<br><br>');say($('#m-msg'),'امر غير معروف. اكتب <b>ipconfig /all</b> (مع فراغ قبل /all).','bad')}});
+  $('#m-new').addEventListener('click',function(){newCard();stepsDraw(4)});
+  $('#m-cls').addEventListener('click',function(){$('#m-out').innerHTML=''});
+  newCard();stepsDraw(4);
+})();
+tabsInit(['hub','rep','br','rt','cab','fib','mac'],'hub');
+
+})();
+</script>
+
+</body></html>
