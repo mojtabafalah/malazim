@@ -33,6 +33,13 @@
   .ios{display:none}
   .shr{display:inline-block;border:1.5px solid #2563eb;border-radius:4px;width:16px;height:18px;vertical-align:middle;position:relative;margin:0 2px}
   .shr:after{content:"↑";position:absolute;top:-9px;left:2px;color:#2563eb;font-weight:900}
+  #push{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));background:#fff;color:#1c2333;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 14px;z-index:11;display:none;font-size:14px;line-height:1.6}
+  #push .row{display:flex;align-items:center;gap:10px}
+  #push .ic{font-size:30px}
+  #push .btns{display:flex;gap:8px;margin-top:10px}
+  #push button{flex:1;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+  #pushGo{background:#2b8a3e;color:#fff}
+  #pushLater{background:#eef1f6;color:#1c2333}
 </style>
 </head>
 <body>
@@ -58,6 +65,13 @@
   </div>
 </div>
 
+<div id="push">
+  <div class="row"><span class="ic">🔔</span><div><b>فعّل إشعارات الموبايل</b><br>حتى يوصلك كل جديد من الأستاذ (ملازم، امتحانات، تنبيهات) حتى لو التطبيق مسدود.</div></div>
+  <div class="btns"><button id="pushGo">تفعيل الإشعارات</button><button id="pushLater">بعدين</button></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
   var APP_URL = 'https://script.google.com/macros/s/AKfycby6IdLoklUWC_IszqlBGOQk9H_ijUAiWZfI1RJMb6HjHJLdd2XgodlqeLAtuinUImpy/exec';
   var f = document.getElementById('f');
@@ -65,7 +79,42 @@
   f.src = APP_URL;
   setTimeout(function(){ var s=document.getElementById('splash'); if(s){s.style.opacity=0; setTimeout(function(){s.remove()},400);} }, 8000);
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  var swReg = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('sw.js') : null;
+
+  /* ===== إشعارات الموبايل (Firebase) ===== */
+  var FB_CFG = {"apiKey": "AIzaSyDXUOqcuAfVUy2I19yANBIdkSrX4ooWBZY", "authDomain": "malazim-mujtaba.firebaseapp.com", "projectId": "malazim-mujtaba", "storageBucket": "malazim-mujtaba.firebasestorage.app", "messagingSenderId": "685133126508", "appId": "1:685133126508:web:ea27159c6c084205bcf149"}, VAPID = 'BIamUadM8LzcNlYE8g_5Zkj_6jy58Lx-Wl2SG6DQ9Ty3Rk_OuS00U9G7_5U6H_9INCpafl_yfKDld01oO2tAHIU';
+  var MZ = null, pushBox = document.getElementById('push');
+  var pushOK = !!(swReg && window.Notification && window.firebase && firebase.messaging && firebase.messaging.isSupported && firebase.messaging.isSupported());
+  if (pushOK) { try { firebase.initializeApp(FB_CFG); } catch(e){ pushOK = false; } }
+  function pushSnoozed(){ try{ return Date.now() < +localStorage.getItem('pushLater'); }catch(e){ return false; } }
+  function sendToken(){
+    if (!MZ) return;
+    swReg.then(function(reg){
+      return firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg });
+    }).then(function(tok){
+      if (tok && MZ && MZ.src) MZ.src.postMessage({ type: 'mzPush', token: tok }, '*');
+    }).catch(function(e){ console.log('push token error', e); });
+  }
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.type !== 'mzReg' || !d.s) return;
+    MZ = { src: e.source, s: d.s };
+    if (!pushOK) return;
+    if (Notification.permission === 'granted') sendToken();
+    else if (Notification.permission === 'default' && !pushSnoozed()) setTimeout(function(){ pushBox.style.display = 'block'; }, 2500);
+  });
+  document.getElementById('pushGo').onclick = function(){
+    pushBox.style.display = 'none';
+    Notification.requestPermission().then(function(p){ if (p === 'granted') sendToken(); });
+  };
+  document.getElementById('pushLater').onclick = function(){
+    pushBox.style.display = 'none';
+    try{ localStorage.setItem('pushLater', Date.now() + 2*86400000); }catch(e){}
+  };
+  if (pushOK) firebase.messaging().onMessage(function(p){
+    var n = p.notification || {};
+    swReg.then(function(reg){ reg.showNotification(n.title || 'ملازم م.مجتبى', { body: n.body || '', icon: 'icon-192.png', dir: 'rtl', lang: 'ar' }); });
+  });
 
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   var ua = navigator.userAgent;
