@@ -1,0 +1,999 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>المختبر الافتراضي للكهرباء</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE everyday classroom lab, matches the chapter-2 labs
+   IDEA a workbench: live circuit/diagram on one side, controls and readouts on the other
+   PICTURE the working circuit or device, redrawn as values change
+   COLOUR navy ink, teal accent, amber highlights (same as the printed handouts)
+   TYPE Cairo for everything
+   LAYOUT tabs on top; stage left + controls right on laptop, stacked on phone */
+:root{
+  --bg:#F6F9FC; --surface:#FFFFFF; --surface2:#E7F1F5; --fg:#0B2545; --muted:#4A607A;
+  --line:#CFE0E8; --wire:#4A607A; --accent:#0B7285; --accent-fg:#FFFFFF; --amber:#F6B73C; --amber-ink:#7A5200;
+  --bad:#D9480F; --bad-soft:#FFF0E8; --good:#2B8A3E; --good-soft:#E8F6EC; --e:#1971C2; --pos:#E03131;
+  --font:'Cairo',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#08162B; --surface:#0F2747; --surface2:#15355C; --fg:#EAF3FA; --muted:#9DB4CC;
+  --line:#234A73; --wire:#7FA3C7; --accent:#3BC9DB; --accent-fg:#08162B; --amber:#FFD166; --amber-ink:#FFD166;
+  --bad:#FF8A5C; --bad-soft:#3A2420; --good:#69DB7C; --good-soft:#143524; --e:#74C0FC; --pos:#FF8787; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08162B; --surface:#0F2747; --surface2:#15355C; --fg:#EAF3FA; --muted:#9DB4CC;
+  --line:#234A73; --wire:#7FA3C7; --accent:#3BC9DB; --accent-fg:#08162B; --amber:#FFD166; --amber-ink:#FFD166;
+  --bad:#FF8A5C; --bad-soft:#3A2420; --good:#69DB7C; --good-soft:#143524; --e:#74C0FC; --pos:#FF8787; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.7;overflow-x:clip;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.25;font-weight:700;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px}
+.chip{display:inline-block;background:var(--surface2);color:var(--accent);border-radius:8px;padding:1px 12px;font-weight:600;font-size:14px}
+.speed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.speed input{accent-color:var(--accent);width:110px}
+nav[role=tablist]{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+nav button{flex:0 0 auto;font:600 15px var(--font);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,.clk:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:780px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.stage svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab-l{font-size:14px;color:var(--muted);font-weight:500}
+.fld{display:flex;flex-direction:column;gap:0}
+.fld .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.numin{display:flex;align-items:center;gap:6px;direction:ltr}
+.numin input{width:96px;font:600 15px var(--font);color:var(--accent);background:var(--surface2);border:1.5px solid var(--line);border-radius:9px;padding:2px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.numin small,.numin select{color:var(--muted);font-weight:600}
+.numin select{font:600 13px var(--font);padding:2px 4px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface2);color:var(--fg)}
+input[type=range]{accent-color:var(--accent);width:100%}
+select{font:500 15px var(--font);color:var(--fg);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.btn{font:600 15px var(--font);border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-fg);padding:6px 14px;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#0B2545}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:600 14px var(--font);padding:7px 10px;border:0;background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.msg{background:var(--surface2);border-radius:14px;padding:12px 14px;font-size:15px;min-height:70px}
+.msg.good{background:var(--good-soft)} .msg.bad{background:var(--bad-soft)}
+.msg b{color:var(--accent)} .msg.bad b{color:var(--bad)}
+.notes{font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.notes li{padding-inline-start:14px;position:relative}
+.notes li::before{content:"";position:absolute;inset-inline-start:0;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.notes b{color:var(--fg)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:var(--surface2);border-radius:12px;padding:6px 8px;text-align:center;font-size:13px;color:var(--muted)}
+.trio b{display:block;font-size:19px;color:var(--fg);font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+.eq{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.9;background:var(--surface2);border-radius:12px;padding:8px 12px;overflow-x:auto}
+.eq b{color:var(--accent)}
+.big{font-size:clamp(26px,6vw,38px);font-weight:700;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+th{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.scroll{overflow-x:auto}
+.wire{stroke:var(--wire);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lbl{fill:var(--fg);font:600 14px var(--font);text-anchor:middle}
+.lbl.sm{font-size:12px;fill:var(--muted);font-weight:500}
+.lbl.ac{fill:var(--accent)}
+.part{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.clk{cursor:pointer}
+.axis{stroke:var(--line);stroke-width:1.5}
+.curve{stroke:var(--accent);stroke-width:3.5;fill:none}
+svg text{paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+footer{margin-top:22px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+.wrap{max-width:1180px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.top img{width:64px;height:auto;flex:0 0 auto}
+.top h1{font-size:clamp(24px,4.4vw,36px)}
+.top .sub{display:block}
+.hero{background:var(--fg);color:var(--bg);border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:20px}
+.hero p{margin:0;font-size:16px}
+.hero .pct{font-size:clamp(30px,6vw,46px);font-weight:700;color:var(--amber);line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.hero .pct small{display:block;font-size:13px;color:inherit;opacity:.8;font-weight:500}
+.bar{height:8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 25%,transparent);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber)}
+.unit{margin-bottom:22px}
+.unit h2{font-size:20px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.unit h2 span{font-size:14px;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;text-align:start;font:inherit;color:inherit;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-decoration:none}
+.ex:hover{border-color:var(--accent)}
+.ex .n{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:var(--surface2);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:17px;direction:ltr}
+.ex.done .n{background:var(--good);color:#fff}
+.ex .tt{font-weight:600;font-size:15px;line-height:1.5}
+.ex .pg{font-size:13px;color:var(--muted)}
+.back{font:600 15px var(--font);color:var(--accent);background:none;border:0;cursor:pointer;padding:6px 0;min-height:40px}
+.xhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.xhead .n{flex:0 0 auto;min-width:64px;height:64px;border-radius:16px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:700;font-size:22px;direction:ltr;padding:0 8px}
+.xhead h2{margin:0;font-size:clamp(20px,3.4vw,28px);line-height:1.4}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sec{margin-top:16px}
+.sec h3{margin:0 0 8px;font-size:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:780px){.two{grid-template-columns:minmax(0,1fr)}}
+.goal{font-size:16px;margin:0 0 8px}
+.eqp{margin:0;padding-inline-start:20px;font-size:15px}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface2);cursor:pointer;font-size:15px;line-height:1.6}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--surface);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px;border:1.5px solid var(--line)}
+ol.steps li.ok{opacity:.65}
+ol.steps li.ok::before{content:"✓";background:var(--good);color:#fff;border-color:var(--good)}
+ol.steps li.cur{outline:2.5px solid var(--amber)}
+.theory{font-size:16px}
+.theory p{margin:0 0 8px}
+.theory .f{direction:ltr;display:inline-block;background:var(--surface2);border-radius:8px;padding:0 8px;font-weight:600;unicode-bidi:isolate}
+.q{margin-bottom:12px}
+.q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{text-align:start;font:500 15px var(--font);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;min-height:40px}
+.opts button.right{background:var(--good-soft);border-color:var(--good)}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.rtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chart svg{width:100%;height:auto;display:block}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+.stage svg,.chart svg{direction:ltr}
+td,.opts button{unicode-bidi:plaintext}
+.pct{direction:ltr}
+
+/* restyle: dark "engineering console" masthead, unit colour-coding, dark instrument bench */
+:root{--bg:#EEF3F8;--line:#D3DFEA;--ink2:#0A1A33;--uc:#0B7285}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#060F1F;--ink2:#020814}}
+:root[data-theme="dark"]{--bg:#060F1F;--ink2:#020814}
+body{padding:0 0 40px;background:var(--bg)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em}
+.mast{background:var(--ink2);color:#EAF3FA;border-bottom:4px solid var(--uc);margin-bottom:22px}
+.mast .top{margin:0 auto;padding-block:14px;gap:14px}
+.mast img{width:54px;background:#fff;border-radius:12px;padding:4px}
+.mast h1{color:#fff;font-size:clamp(20px,3.6vw,30px);line-height:1.3}
+.mast .sub{color:#9DB4CC;font-size:14px}
+/* hero */
+.hero2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;background:linear-gradient(135deg,#0B2545,#0B3D5C);color:#EAF3FA;border-radius:26px;padding:clamp(20px,3.5vw,40px);margin-bottom:18px;position:relative;overflow:hidden}
+.hero2::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.3px);background-size:22px 22px;pointer-events:none}
+.hero2>*{position:relative;z-index:1}
+.kick{margin:0 0 6px;color:#F6B73C;font-weight:700;font-size:14px}
+.hero2 h2{margin:0 0 10px;font-size:clamp(26px,4.2vw,42px);line-height:1.25;color:#fff}
+.hero2 .hcopy>p:not(.kick){margin:0 0 16px;font-size:16px;color:#C5D6E8;max-width:34em}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 16px;text-align:center}
+.stats b{display:block;font-size:26px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:#9DB4CC}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:14px;background:#F6B73C;color:#0B2545;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 6px 0 #B7791F}
+.go:hover{transform:translateY(-1px)}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #B7791F}
+.hart{position:relative}
+.hart svg{width:100%;height:auto;display:block}
+#hw{stroke-dasharray:6 0}
+.rw{position:absolute;inset-inline-start:-6px;top:-10px;display:flex;align-items:center;gap:6px;background:#0B2545;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:6px 12px 6px 6px}
+.ring{width:56px;height:56px}
+.rw b{display:block;font-size:20px;color:#4ADE80;line-height:1.1}
+.rw span{font-size:12px;color:#9DB4CC}
+@media (max-width:760px){.hero2{grid-template-columns:minmax(0,1fr)}.hart{max-width:420px}}
+/* unit chips */
+.uchips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin-bottom:10px;scrollbar-width:thin}
+.uchips a{flex:0 0 auto;text-decoration:none;font-weight:700;font-size:14px;color:var(--uc);background:var(--surface);border:2px solid color-mix(in srgb,var(--uc) 45%,transparent);border-radius:999px;padding:6px 14px}
+.uchips a:hover{background:var(--uc);color:#fff}
+/* units */
+.unit2{margin-bottom:26px;scroll-margin-top:12px}
+.uh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.un{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:var(--uc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+.uh h3{margin:0;font-size:clamp(18px,2.6vw,22px);line-height:1.35}
+.uh span{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ex2{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-top:5px solid var(--uc);border-radius:18px;padding:14px;transition:transform .15s,box-shadow .15s}
+.ex2:hover{transform:translateY(-3px);box-shadow:0 10px 24px -12px color-mix(in srgb,var(--uc) 60%,transparent);border-color:color-mix(in srgb,var(--uc) 50%,var(--line))}
+.ex2 .n{align-self:flex-start;direction:ltr;font-weight:800;font-size:15px;color:var(--uc);background:color-mix(in srgb,var(--uc) 12%,var(--surface));border-radius:10px;padding:2px 12px}
+.ex2 .tt{font-weight:700;font-size:15.5px;line-height:1.55;flex:1}
+.ex2 .pg{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.ex2 .pg span{background:var(--surface2);border-radius:8px;padding:0 8px}
+.ex2 .pg .ok{background:var(--good);color:#fff}
+.ex2.done{border-top-color:var(--good)}
+@media (prefers-reduced-motion:reduce){.ex2,.go{transition:none}}
+/* experiment header */
+.back{color:var(--uc)}
+.xhead{background:var(--uc);color:#fff;border-radius:22px;padding:16px 18px;align-items:center;position:relative;overflow:hidden;margin-bottom:16px}
+.xhead::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1.2px,transparent 1.3px);background-size:20px 20px;pointer-events:none}
+.xhead>*{position:relative;z-index:1}
+.xhead .n{background:#fff;color:var(--uc);min-width:72px;height:72px;border-radius:18px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.xhead .n small{font-size:11px;font-weight:600;opacity:.75}
+.uk{margin:0;font-size:13px;opacity:.85;font-weight:600}
+.xhead h2{color:#fff}
+.xhead .chip{background:rgba(255,255,255,.18);color:#fff}
+/* dark instrument bench */
+.stage{--fg:#EAF3FA;--muted:#A9C0D8;--wire:#8FB3D9;--surface:#10243F;--surface2:#1B385C;--line:#2A4A70;--accent:#3BC9DB;--amber:#FFD166;--bad:#FF8A5C;--pos:#FF8787;
+  background:#10243F;background-image:radial-gradient(#1F3A5E 1.2px,transparent 1.3px);background-size:20px 20px;border:0;box-shadow:inset 0 0 0 2px #1F3A5E,0 14px 30px -18px rgba(5,20,40,.7)}
+.card{border-radius:20px}
+.side .card{border-top:4px solid var(--uc)}
+.btn{border-color:var(--uc);background:var(--uc);color:#fff;border-radius:12px}
+.btn.ghost{background:transparent;color:var(--uc)}
+.seg button[aria-pressed=true]{background:var(--uc);color:#fff}
+input[type=range]{accent-color:var(--uc)}
+.numin input{color:var(--uc)}
+th{background:var(--uc)}
+.sec h3{display:flex;align-items:center;gap:8px}
+.sec h3::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--uc)}
+.msg{border-inline-start:5px solid var(--uc)}
+.msg.bad{border-inline-start-color:var(--bad)}
+ol.steps li.cur{outline-color:var(--uc)}
+ol.steps li::before{color:var(--uc)}
+.curve{stroke:var(--uc)}
+.nav2 .btn{min-height:46px;display:inline-flex;align-items:center;text-decoration:none}
+.hart .rw .ring{width:56px;height:56px;flex:0 0 auto}
+.rw{inset-inline-start:auto;inset-inline-end:-6px}
+.uh .un{font-size:22px;color:#fff}
+.mast .top{flex-wrap:nowrap}@media (max-width:600px){.mast img{width:44px}.mast .sub{font-size:12px}}
+th{color:#fff}
+:root{--uct:var(--uc)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .uchips a,:root:not([data-theme="light"]) .ex2 .n,:root:not([data-theme="light"]) .back,:root:not([data-theme="light"]) .btn.ghost,:root:not([data-theme="light"]) .numin input,:root:not([data-theme="light"]) ol.steps li::before{color:color-mix(in srgb,var(--uc) 50%,#fff)}}
+:root[data-theme="dark"] .uchips a,:root[data-theme="dark"] .ex2 .n,:root[data-theme="dark"] .back,:root[data-theme="dark"] .btn.ghost,:root[data-theme="dark"] .numin input,:root[data-theme="dark"] ol.steps li::before{color:color-mix(in srgb,var(--uc) 50%,#fff)}
+
+</style>
+<div dir="rtl" lang="ar"><header class="mast"><div class="wrap top"><img src="data:image/png;base64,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" alt="شعار اعدادية ايليا المهنية"><div><h1>المختبر الافتراضي للكهرباء والالكترونيك</h1><span class="sub">اعدادية ايليا المهنية · م. مجتبى فلاح حسن العلي · قسم الكهرباء والالكترونيك</span></div></div></header>
+<div class="wrap">
+<main id="app"></main>
+<footer><span>القيم في المحاكاة تقريبية لاغراض التعليم، والقياس الحقيقي يتم في الورشة.</span><span>تقدمك محفوظ على هذا الجهاز فقط</span></footer>
+</div></div>
+<script>
+var NS='http://www.w3.org/2000/svg';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var speed=1;
+function el(tag,attrs,parent,txt){var e=document.createElementNS(NS,tag);for(var k in attrs){e.setAttribute(k,attrs[k])}if(txt!==undefined)e.textContent=txt;if(tag==='text'&&txt!==undefined&&!/[\u0600-\u06FF]/.test(txt)){e.setAttribute('direction','ltr');e.setAttribute('unicode-bidi','embed')}if(parent)parent.appendChild(e);return e}
+function say(box,html,tone){box.className='msg '+(tone||'');box.innerHTML=html}
+function setPressed(box,attr,val){$$('button',box).forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===val))})}
+function num(v,d){d=d===undefined?2:d;if(!isFinite(v))return '∞';var p=Math.pow(10,d);return String(Math.round(v*p)/p)}
+/* engineering format: value in base unit */
+function eng(v,u){return '\u2066'+eng0(v,u)+'\u2069'}
+function eng0(v,u){if(!isFinite(v))return '∞ '+u;var a=Math.abs(v),P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+  if(a===0)return '0 '+u;for(var i=0;i<P.length;i++){if(a>=P[i][0]*0.9995){return num(v/P[i][0],a/P[i][0]>=100?1:2)+' '+P[i][1]+u}}return num(v/1e-12,2)+' p'+u}
+/* number field: label + typed input (+ optional unit select) + slider. Typing any value works; slider stretches to it. */
+function field(box,o){
+  var w=document.createElement('div');w.className='fld';
+  var units=o.units||null,mult=units?units[o.unitIdx||0][1]:1;
+  w.innerHTML='<div class="top"><label></label><span class="numin"><input type="number" step="any" inputmode="decimal"></span></div><input type="range">';
+  var lab=w.querySelector('label'),inp=w.querySelector('input[type=number]'),sl=w.querySelector('input[type=range]'),ni=w.querySelector('.numin');
+  lab.textContent=o.label;var id='f'+Math.random().toString(36).slice(2,8);inp.id=id;lab.htmlFor=id;
+  sl.min=o.min;sl.max=o.max;sl.step=o.step||1;sl.value=o.value;inp.value=o.value;sl.setAttribute('aria-label',o.label);
+  if(o.lo!==undefined)inp.min=o.lo;if(o.hi!==undefined)inp.max=o.hi;
+  var sel=null;
+  if(units){sel=document.createElement('select');sel.setAttribute('aria-label','الوحدة');units.forEach(function(u,i){var op=document.createElement('option');op.textContent=u[0];op.value=i;sel.appendChild(op)});sel.value=o.unitIdx||0;ni.appendChild(sel)}
+  else if(o.unit){var sm=document.createElement('small');sm.textContent=o.unit;ni.appendChild(sm)}
+  box.appendChild(w);
+  var api={get:function(){return parseFloat(sl.value)*mult},raw:function(){return parseFloat(sl.value)},
+    set:function(v){if(v>+sl.max)sl.max=v;if(v<+sl.min)sl.min=v;sl.value=v;inp.value=v},el:w};
+  function fire(){o.on&&o.on(api.get())}
+  inp.addEventListener('input',function(){var v=parseFloat(inp.value);if(isNaN(v))return;
+    if(o.lo!==undefined&&v<o.lo)return;if(o.hi!==undefined&&v>o.hi)return;
+    if(v>+sl.max)sl.max=v;if(v<+sl.min)sl.min=v;if(Math.abs(v/(+sl.step||1)-Math.round(v/(+sl.step||1)))>1e-9)sl.step='any';sl.value=v;fire()});
+  inp.addEventListener('blur',function(){inp.value=sl.value});
+  sl.addEventListener('input',function(){inp.value=sl.value;fire()});
+  if(sel)sel.addEventListener('change',function(){mult=units[+sel.value][1];fire()});
+  return api}
+/* moving dots along polylines */
+function Flow(layer){
+  var items=[];
+  function posAt(it,d){var k=0,s=it.segs;while(k<s.length-1&&d>s[k]){d-=s[k];k++}var f=s[k]?Math.min(d/s[k],1):1,p=it.o.pts;return[p[k][0]+(p[k+1][0]-p[k][0])*f,p[k][1]+(p[k+1][1]-p[k][1])*f]}
+  return{set:function(list){layer.innerHTML='';items=list.map(function(o){var segs=[],total=0,i,dots=[];
+      for(i=1;i<o.pts.length;i++){var l=Math.hypot(o.pts[i][0]-o.pts[i-1][0],o.pts[i][1]-o.pts[i-1][1]);segs.push(l);total+=l}
+      for(i=0;i<o.count;i++){var c=el('circle',{r:o.r||4.5},layer);c.style.fill=o.color||'var(--e)';dots.push(c)}
+      return{o:o,segs:segs,total:total,dots:dots,off:0}})},
+    speedOf:function(i,v){if(items[i])items[i].o.speed=v},
+    tick:function(dt){items.forEach(function(it){if(!it.total)return;it.off=(it.off+Math.min(it.o.speed,320)*speed*dt*(reduce?.5:1))%it.total;
+      it.dots.forEach(function(c,k){var d=(it.off+k*it.total/it.dots.length)%it.total,p=posAt(it,d);c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.style.opacity=it.o.alpha===undefined?1:it.o.alpha})})}}}
+var ticks={},lastT=0,activeTab='';
+function loop(t){var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;if(ticks[activeTab])ticks[activeTab](dt);requestAnimationFrame(loop)}
+function tabsInit(names,def){
+  function show(name,push){if(names.indexOf(name)<0)name=def;
+    names.forEach(function(t){var on=t===name;$('#p-'+t).hidden=!on;$('#t-'+t).setAttribute('aria-selected',String(on))});activeTab=name;lastT=0;
+    if(push&&location.hash!=='#'+name){try{history.replaceState(null,'','#'+name)}catch(e){}}}
+  names.forEach(function(t){$('#t-'+t).addEventListener('click',function(){show(t,true)})});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),false)});
+  $('#spd')&&$('#spd').addEventListener('input',function(e){speed=parseFloat(e.target.value)});
+  show(location.hash.slice(1)||def,false);requestAnimationFrame(loop)}
+
+var UNITS=[
+ {n:1,t:'اجهزة القياس',p:'9 - 24'},{n:2,t:'الاسس الكهربائية',p:'25 - 48'},{n:3,t:'المتسعات والملفات',p:'49 - 71'},
+ {n:4,t:'اشباه الموصلات',p:'72 - 86'},{n:5,t:'الترانزستورات',p:'87 - 100'},{n:6,t:'الدوائر المتكاملة ومكبر العمليات',p:'101 - 117'},{n:7,t:'المذبذبات',p:'118 - 129'}];
+var BASE=['بدلة عمل','منضدة عمل'];
+var EX=[
+/* ---------- UNIT 1 ---------- */
+{id:'1',u:1,page:16,time:'ساعتان',sim:'avo',
+ t:'التعرف على جهاز الافوميتر التناظري والرقمي',
+ goal:'ان يكون الطالب قادرا على التعرف على جهاز الافوميتر التناظري والرقمي.',
+ eq:['جهاز افوميتر تناظري (Analog)','جهاز افوميتر رقمي (Digital)','اعمدة 1.5V و 9V، بطارية حاسوب وسيارة وهاتف جوال','مجهز قدرة (0 - 20)V','حقيبة ادوات الكترونية'],
+ steps:['ارتدِ بدلة العمل.','باستخدام الافوميتر التناظري اقرأ فولتية العمودين 1.5V و 9V.','سجل فولتية بطارية هاتف محمول باستخدام الافوميتر التناظري.','سجل فولتية بطارية حاسوب.','سجل فولتية بطارية سيارة باستخدام الافوميتر التناظري.','سجل فولتية بطارية مكونة من ثلاثة اعمدة (1.5V للعمود الواحد).','سجل تيار بطارية 1.5V موصلة بالتوالي مع مصباح 1.5V.'],
+ theory:'الافوميتر (AVO) يقيس الامبير والفولت والاوم في جهاز واحد. <b>الفولتميتر يربط على التوازي</b> مع ما نقيس جهده، و<b>الاميتر يربط على التوالي</b> ليمر خلاله التيار. التناظري تُقرأ قيمته من موقع المؤشر على التدريج المناسب للمدى المختار، والرقمي يعطي القراءة مباشرة على الشاشة بدقة اعلى وبلا خطأ قراءة.',
+ quiz:[['كيف يربط الفولتميتر لقياس جهد بطارية؟',['على التوازي مع البطارية','على التوالي مع البطارية','لا يربط'],0],['اي جهاز لا يحتاج الى ضبط الاصفار وقراءته مباشرة؟',['التناظري','الرقمي','الكلفانوميتر'],1]]},
+{id:'2',u:1,page:18,time:'ساعتان',sim:'psu',
+ t:'التعرف على جهاز مجهز القدرة',
+ goal:'ان يكون الطالب قادرا على التعرف على جهاز مجهز القدرة.',
+ eq:['مجهز قدرة (0 - 12)V / 3A','جهاز افوميتر تناظري ورقمي','مجهز قدرة (0 - 30)V / 5A','مصابيح 3V و 6V و 12V','دائرة فيها مفتاح وحامل مصباح','حقيبة ادوات الكترونية'],
+ steps:['اوصل جهاز الافوميتر الى مجهز القدرة.','حقق الحصول على فولتية 3V و 6V و 12V من مجهز القدرة.','نفذ دائرة من مصباح 3V موصل الى مجهز قدرة 3V.','نفذ دائرة من مصباح 6V موصل الى مجهز قدرة 6V.','نفذ دائرة من مصباح 9V موصل الى مجهز قدرة 9V.','من مجهز القدرة حقق مصدر فولتية 15V و 25V.'],
+ theory:'مجهز القدرة يحوّل الفولتية المتناوبة 230V / 50Hz الى فولتية <b>مستمرة ثابتة</b> بوساطة محولة خافضة ثم مقوّم ثم دائرة تنعيم وتثبيت. نضبط الفولتية بالمقبض ونتأكد منها بالفولتميتر. اذا سلطنا على المصباح فولتية اكبر من فولتيته المقررة يزداد توهجه وقد <b>يحترق</b>.',
+ quiz:[['ماذا يحدث للمصباح عند زيادة فولتية المجهز فوق فولتيته المقررة؟',['يقل توهجه','يزداد توهجه وقد يحترق','لا يتغير'],1],['مجهز القدرة يعطي فولتية:',['متناوبة','مستمرة','مربعة'],1]]},
+{id:'3',u:1,page:23,time:'ساعتان',sim:'scope',cfg:{gen:true},
+ t:'التعرف على طريقة ربط جهاز مولد الدالة مع جهاز راسم الاشارة',
+ goal:'ان يكون الطالب قادرا على التعرف على جهاز مولد الدالة وراسم الاشارة.',
+ eq:['جهاز مولد دالة Function Generator','جهاز راسم اشارة شعاعين 20MHz','اسلاك توصيل (مجس BNC)','جهاز حاسوب فيه برنامج EWB'],
+ steps:['ارتدِ بدلة العمل.','وصّل مولد الدالة الى راسم الاشارة وحقق موجة جيبية مقدارها 10Vp-p بتردد 2Hz.','اعد الخطوة 2 وحقق موجة مربعة ومثلثة.','غيّر الفولتية الى 5Vp-p لكل من الموجة الجيبية والمربعة والمثلثة.','ارسم كل الاشارات الخارجة على ورق بياني.','باستخدام الحاسوب طبق برنامج EWB.','حقق موجة جيبية 4Vp-p بتردد 10kHz.'],
+ theory:'راسم الاشارة يرسم <b>الجهد (عموديا)</b> مقابل <b>الزمن (افقيا)</b>. نقرأ الارتفاع بعدد المربعات × مفتاح Volt/div، والدورة T بعدد المربعات الافقية × مفتاح Time/div، ثم <b>التردد f = 1 ÷ T</b>. نختار Time/div المناسب حتى تظهر دورة او دورتان على الشاشة.',
+ quiz:[['اذا كانت الموجة تأخذ 4 مربعات عموديا من القمة للقمة و Volt/div = 2V، فان Vp-p =',['2V','8V','4V'],1],['العلاقة بين التردد والدورة:',['f = T','f = 1 ÷ T','f = 2T'],1]]},
+/* ---------- UNIT 2 ---------- */
+{id:'4-a',u:2,page:31,time:'4 ساعات',sim:'cells',cfg:{mode:'s'},
+ t:'قياس فولتية مجموعة خلايا (اعمدة كهربائية) متنوعة وبطاريات باستخدام توصيل التوالي',
+ goal:'ان يكون الطالب قادرا على حساب فولتية خلايا مربوطة على التوالي.',
+ eq:['اعمدة كهربائية 1.5V (10)','مصابيح 3V/12W و 6V/12W و 12V/12W','قاعدة بطارية لعمودين واربعة اعمدة','مفتاح كهربائي','اسلاك توصيل','حقيبة ادوات الكترونية'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة العملية (اربعة اعمدة على التوالي).','قس بوساطة الافوميتر فولتية العمود الواحد.','قس الفولتية الكلية للدائرة.','ضع مصباح 6V ومفتاحا مع الدائرة ولاحظ توهج المصباح.','ضع سلكا بين طرفي احدى الخلايا (دورة قصر Short) ولاحظ توهج المصباح، علل ذلك.','اعد التمرين بوضع ثماني خلايا بدلا من اربعة.','صل بطاريتي سيارة 6V بالتوالي.','قس فولتية البطارية الواحدة.','قس الفولتية الكلية.','ضع مصباح 12V ومفتاحا مع الدائرة ولاحظ التوهج.'],
+ theory:'في التوالي يُربط الموجب لكل عمود مع سالب الذي يليه، فتُجمع الفولتيات: <b>V = n × V العمود</b>، والسعة تبقى سعة العمود الواحد. اذا قصرنا عمودا بسلك تقل الفولتية الكلية بمقدار فولتيته فيقل توهج المصباح.',
+ quiz:[['اربعة اعمدة 1.5V على التوالي تعطي:',['1.5V','6V','3V'],1],['عند قصر عمود من اربعة على التوالي، الفولتية تصبح:',['4.5V','6V','صفر'],0]]},
+{id:'4-b',u:2,page:32,time:'4 ساعات',sim:'cells',cfg:{mode:'p'},
+ t:'قياس فولتية مجموعة خلايا (اعمدة كهربائية) متنوعة وبطاريات باستخدام توصيل التوازي',
+ goal:'ان يكون الطالب قادرا على حساب فولتية خلايا على التوازي.',
+ eq:['اعمدة كهربائية 1.5V','مصابيح 3V/12W و 6V/12W و 12V/12W','قاعدة بطارية','مفتاح كهربائي','اسلاك توصيل','حقيبة ادوات الكترونية'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة العملية (الاعمدة على التوازي).','قس بوساطة الافوميتر فولتية العمود الواحد.','قس الفولتية الكلية للدائرة.','ضع مصباحا ومفتاحا مع الدائرة ولاحظ توهج المصباح.','ضع سلكا بين طرفي احدى الخلايا (دورة قصر) ولاحظ توهج المصباح، علل ذلك.','اعد التمرين بوضع ثماني خلايا بدلا من اربعة.','صل بطاريتي سيارة 6V على التوازي وقس الفولتية.','قس الفولتية الكلية.','ضع مصباح 12V ومفتاحا ثم اغلق المفتاح ولاحظ التوهج.'],
+ theory:'في التوازي تُربط الاقطاب الموجبة معا والسالبة معا، فتبقى <b>الفولتية مساوية لفولتية العمود الواحد</b> وتزداد السعة (مدة التشغيل). شرطه تماثل الاعمدة. قصر اي عمود في التوازي يقصر المجموعة كلها فتنطفئ الدائرة وتسخن الاعمدة، لذلك هذا خطر.',
+ quiz:[['اربعة اعمدة 1.5V على التوازي تعطي:',['6V','1.5V','0.375V'],1],['التوصيل على التوازي يزيد:',['الفولتية','السعة (مدة التشغيل)','المقاومة'],1]]},
+{id:'5',u:2,page:35,time:'ساعتان',sim:'simple',
+ t:'بناء دائرة كهربائية بسيطة مكونة من (بطارية، اسلاك، حمل، مفتاح كهربائي)',
+ goal:'ان يكون الطالب قادرا على التعرف على مكونات الدائرة الكهربائية البسيطة وتشغيلها.',
+ eq:['عمود كهربائي 1.5V','مصباح كهربائي 1.5V','مفاتيح كهربائية متنوعة','اسلاك توصيل','حقيبة ادوات'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة الموضحة ولاحظ توهج المصباح.','اقطع سلك التوصيل وسجل الظاهرة.','شغل الدائرة من جديد.','ضع المفتاح في حالة فتح (OFF) وسجل الظاهرة.','بدل المفتاح بمفتاح من نوع آخر (احادي ثم بالضغط).'],
+ theory:'الدائرة الكهربائية البسيطة: <b>مصدر</b> (بطارية) و<b>حمل</b> (مصباح) و<b>اسلاك</b> و<b>مفتاح</b>. يمر التيار فقط اذا كان المسار <b>مغلقا</b>. قطع السلك او فتح المفتاح يجعل الدائرة مفتوحة فينطفئ المصباح.',
+ quiz:[['متى يمر تيار في الدائرة؟',['عندما يكون المسار مغلقا','عندما يكون المفتاح مفتوحا','دائما'],0],['قطع سلك التوصيل يجعل الدائرة:',['مغلقة','مفتوحة','قصيرة'],1]]},
+{id:'6-a',u:2,page:42,time:'ساعتان',sim:'resist',
+ t:'التدريب على انواع المقاومات وفحصها',
+ goal:'ان يكون الطالب قادرا على التعرف على انواع المقاومات الكهربائية وكيفية فحصها.',
+ eq:['جهاز افوميتر رقمي','جهاز افوميتر تناظري','مقاومات كاربونية (1Ω - 100kΩ)/0.5W (10)','مقاومات صغرية ومتغيرة','VDR و NTC و PTC وثيرمستور'],
+ steps:['ارتدِ بدلة العمل.','قس عشر مقاومات كاربونية مختلفة القيم باستخدام الاوميتر التناظري.','قس عشر مقاومات باستخدام الاوميتر الرقمي.','قس مقاومة متغيرة بوضع المجسين بين احد الاطراف والطرف الوسط وغيّر المقاومة ولاحظ القراءة.','افحص مقاومة تالفة (مقطوعة) باستخدام الاوميتر.','قس المقاومات الخاصة VDR و NTC و PTC.','نفذ الفحص لمقاومة الثيرمستور.'],
+ theory:'نقرأ المقاومة الكاربونية بشفرة الالوان: الحلقتان الاوليان رقمان، الثالثة المضاعف، الرابعة التفاوت. ثم نقيسها بالاوميتر <b>والدائرة غير موصلة بمصدر</b>. المقاومة التالفة تعطي قراءة <b>لا نهائية (OL)</b>. NTC تقل مقاومتها بالحرارة، و PTC تزيد، و LDR تقل بالضوء، و VDR تهبط عند جهد معين.',
+ quiz:[['مقاومة الوانها احمر، احمر، احمر، ذهبي قيمتها:',['222 Ω','2.2 kΩ','22 kΩ'],1],['قراءة الاوميتر لمقاومة مقطوعة:',['صفر','لا نهائية OL','قيمتها الاسمية'],1]]},
+{id:'6-b',u:2,page:43,time:'ساعتان',sim:'ohm',
+ t:'بناء دائرة كهربائية لاثبات قانون اوم الطردي والعكسي',
+ goal:'ان يكون الطالب قادرا على تطبيق قانون اوم الطردي والعكسي.',
+ eq:['جهاز افوميتر رقمي (2)','جهاز افوميتر تناظري (2)','مقاومات 10Ω و 100Ω و 1kΩ /0.25W','مقاومة متغيرة','قاعدة بطارية (ستة اعمدة)','صندوق مقاومات'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة: مقاومة 10Ω وستة اعمدة 1.5V مع اميتر وفولتميتر.','قس التيار المار والفولتية عبر المقاومة وسجلهما في جدول.','اوجد المقاومة من قسمة الفولتية على التيار.','قس المقاومة بالاوميتر.','قارن بين حساباتك وقيمة المقاومة.','اعد التمرين بمقاومة 100Ω.','قس المقاومة وقارن.','اعد التمرين بمقاومة 1kΩ.','قس المقاومة وقارن.','لاحظ: كلما زادت المقاومة قل التيار عند ثبوت الفولتية (العلاقة العكسية).','اعد التمرين بأجهزة القياس الرقمية وقارن.','نفذ دائرة من مجهز قدرة وصندوق مقاومات واجهزة القياس.','اضبط صندوق المقاومات على قيمة معينة.','غيّر فولتية المجهز (1، 2، 3، 4، 5)V وسجل التيار في كل حالة.','ارسم العلاقة بين الفولتية والتيار واحسب المقاومة.','لاحظ ان التيار يزداد بزيادة الفولتية عند ثبوت المقاومة (العلاقة الطردية).'],
+ theory:'قانون اوم: <b>I = V ÷ R</b>. عند ثبوت المقاومة، التيار <b>يتناسب طرديا</b> مع الفولتية ويكون الرسم خطا مستقيما ميله 1/R. عند ثبوت الفولتية، التيار <b>يتناسب عكسيا</b> مع المقاومة.',
+ quiz:[['فولتية 9V على مقاومة 100Ω، التيار =',['0.09 A','900 A','0.9 A'],0],['عند ثبوت المقاومة ومضاعفة الفولتية، التيار:',['يتضاعف','ينصف','لا يتغير'],0]]},
+{id:'7',u:2,page:46,time:'4 ساعات',sim:'rnet',
+ t:'بناء دائرة كهربائية مكونة من مجموعة مقاومات كاربونية (توصيل توالي، توازي، مختلط) واجراء القياسات عليها',
+ goal:'ان يكون الطالب قادرا على قياس التيار والفولتية لدوائر التوالي والتوازي والربط المختلط.',
+ eq:['جهاز افوميتر تناظري (2)','جهاز افوميتر رقمي (2)','مقاومات 6.8Ω و 2.2Ω و 2Ω و 1Ω و 5Ω','مجهز قدرة (0 - 30)V','لوحة توصيل','حقيبة ادوات'],
+ steps:['ارتدِ بدلة العمل.','نفذ دائرة التوالي. احسب المقاومة المكافئة ثم قسها بالاوميتر.','ضع الاميتر بالتوالي وقس التيار الكلي.','قس بالفولتميتر V1 و V2 و V3.','اثبت ان E = V1 + V2 + V3.','غيّر المجهز من 20V الى 10V واعد التمرين.','قارن بين قيمة التيار في الحالتين، علل ذلك.','نفذ دائرة التوازي من ثلاث مقاومات.','ضع المجهز على 10V.','قس التيار الكلي.','قس التيار المار في كل مقاومة.','اثبت ان التيار الكلي يساوي مجموع التيارات الفرعية.','سجل الفولتية على كل مقاومة.','اعد التمرين بثلاث مقاومات متساوية (10Ω) وفولتية 20V.','نفذ دائرة الربط المختلط وكرر القياسات.'],
+ theory:'<b>التوالي:</b> R<sub>T</sub> = R1 + R2 + R3، التيار ثابت، والفولتية تتوزع: E = V1 + V2 + V3.<br><b>التوازي:</b> 1/R<sub>T</sub> = 1/R1 + 1/R2 + 1/R3، الفولتية ثابتة، والتيار يتوزع: I<sub>T</sub> = I1 + I2 + I3.<br><b>المختلط:</b> نحسب مجموعة التوازي اولا ثم نجمعها مع مقاومات التوالي.',
+ quiz:[['في التوالي، الكمية الثابتة في كل المقاومات:',['الفولتية','التيار','القدرة'],1],['مقاومتان 10Ω على التوازي، المكافئة =',['20Ω','5Ω','10Ω'],1]]},
+/* ---------- UNIT 3 ---------- */
+{id:'8',u:3,page:55,time:'ساعتان',sim:'capid',
+ t:'التمييز بين المتسعات الكهربائية وكيفية فحصها',
+ goal:'ان يكون الطالب قادرا على التمييز بين المتسعات الكهربائية وكيفية فحصها.',
+ eq:['جهاز افوميتر رقمي وتناظري','جهاز RLC','جهاز ESR','متسعات متنوعة','لوحة مطبوعة فيها متسعات'],
+ steps:['ارتدِ بدلة العمل.','ميّز بين المتسعات الموضحة.','افحص عددا من المتسعات الكيماوية والمايكا وغيرها باستخدام جهاز RLC.','افحص عددا من المتسعات باستخدام جهاز ESR.','افحص متسعة كيماوية 100µF/250V باستخدام الاوميتر.','ما قراءة الاوميتر عندما تكون المتسعة في حالة قصر (Short)؟','ما قراءة الاوميتر عندما تكون المتسعة في حالة فتح (Open)؟','كيف تعيّن متسعة كيماوية تالفة على لوحة مطبوعة بدون اجهزة فحص؟','تأكد من سلامة متسعة 10µF/10V بتوصيلها الى بطارية 6V.'],
+ theory:'عند فحص متسعة سليمة بالاوميتر التناظري <b>يتحرك المؤشر نحو الصفر ثم يرجع ببطء الى ما لا نهاية</b> لانها تشحن من بطارية الجهاز. المتسعة <b>المقصورة</b> تعطي صفرا ثابتا، و<b>المفتوحة</b> لا يتحرك المؤشر معها اطلاقا. المتسعة الكيماوية التالفة يظهر عليها انتفاخ او تسرب.',
+ quiz:[['مؤشر الاوميتر مع متسعة سليمة:',['يبقى على الصفر','يتحرك نحو الصفر ثم يرجع ببطء','لا يتحرك'],1],['المتسعة التي لها قطبية:',['السيراميك','الكيماوية (الالكتروليتية)','المايكا'],1]]},
+{id:'9',u:3,page:58,time:'ساعتان',sim:'rc',
+ t:'شحن وتفريغ المتسعة',
+ goal:'ان يكون الطالب قادرا على اثبات شحن وتفريغ المتسعة.',
+ eq:['جهاز افوميتر رقمي','جهاز اميتر رقمي','متسعة كيماوية 100µF','مقاومة 10kΩ','مجهز قدرة مستمر','مفتاح ثنائي القطبية','لوحة ربط Breadboard'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة وادخل فولتية مستمرة 9V.','احسب الفولتية على المتسعة والتيار عندما يكون المفتاح عند النقطة (1) شحن.','احسب الفولتية والتيار عندما يكون المفتاح عند النقطة (2) تفريغ.','احسب ثابت الزمن τ = R × C.','اعد الخطوات ببرنامج EWB.'],
+ theory:'عند <b>الشحن</b> يرتفع جهد المتسعة بسرعة ثم ببطء حتى يساوي جهد المصدر، ويبدأ التيار كبيرا ثم يقل حتى الصفر. عند <b>التفريغ</b> ينخفض الجهد تدريجيا ويمر التيار بالاتجاه المعاكس. <b>ثابت الزمن τ = R × C</b>: بعد τ يصل الجهد 63%، وبعد 5τ تعتبر مشحونة كليا.',
+ quiz:[['R = 10kΩ و C = 100µF، ثابت الزمن τ =',['1 s','0.1 s','10 s'],0],['التيار في بداية الشحن يكون:',['اكبر ما يمكن','صفرا','ثابتا'],0]]},
+{id:'10',u:3,page:59,time:'4 ساعات',sim:'capnet',
+ t:'توصيل المتسعات على التوالي والتوازي',
+ goal:'ان يكون الطالب قادرا على تنفيذ دوائر التوالي والتوازي للمتسعات الكهربائية.',
+ eq:['جهاز افوميتر رقمي وتناظري','مجهز قدرة مستمر','لوحة توصيلات','متسعات 500µF (3) و 1mF (2) و 2mF (1)','مفتاح ضغط','جهاز RLC','حاسوب فيه EWB'],
+ steps:['ارتدِ بدلة العمل.','نفذ دائرة ثلاث متسعات على التوالي.','جهز فولتية 150V.','باستخدام جهاز RLC سجل قيمة المتسعة الكلية.','قارن بين حساباتك العملية والنظرية.','سجل الفولتية على كل متسعة.','لاحظ: ربط متسعة 1mF وحدها على 150V يتلفها لانها لا تتحمل الجهد.','اعد الخطوات ببرنامج EWB.','اربط دائرة التوازي.','سجل المتسعة الكلية بجهاز RLC وقارن.','صل المفتاح (1) وافتح المفتاح (2).','قس الفولتية الكلية على المتسعات.','افصل المفتاح (1) واربط المفتاح (2) وشاهد توهج المصباح لفترة قصيرة.','اربط المصباح الى متسعة واحدة فقط وقارن مدة التوهج.','اربط الدائرة بطريقة EWB.'],
+ theory:'<b>التوالي:</b> 1/C<sub>eq</sub> = 1/C1 + 1/C2 + 1/C3، فالسعة المكافئة اصغر من اصغر متسعة، والجهد يتوزع عليها (وهذا يسمح بجهد اعلى).<br><b>التوازي:</b> C<sub>eq</sub> = C1 + C2 + C3، والجهد نفسه على الكل، فتخزن طاقة اكبر ويدوم توهج المصباح اطول.',
+ quiz:[['ثلاث متسعات 500µF على التوالي، C<sub>eq</sub> =',['1500µF','166.7µF','500µF'],1],['في التوازي السعة المكافئة:',['اكبر من اكبر متسعة','اصغر من اصغر متسعة','تساوي اصغرها'],0]]},
+{id:'11',u:3,page:63,time:'ساعتان',sim:'coil',
+ t:'بناء ملف صناعي مكون من عدة لفات مختلفة',
+ goal:'ان يكون الطالب قادرا على صنع ملف مكون من عدد لفات مختلفة.',
+ eq:['جهاز افوميتر رقمي وتناظري','جهاز RLC','اسلاك لف swg 27','مجهز قدرة (0 - 12)V','حقيبة ادوات'],
+ steps:['ارتدِ بدلة العمل.','اصنع ملفا بسيطا من 50 لفة على بكرة بلاستيك.','ابنِ اربعة ملفات ذات قلب هوائي بعدد لفات مختلف وسجل محاثة كل منها بجهاز RLC.','حدد سماعة الهاتف والحاسوب المحمول وافحص كلا منهما.','حدد مايكروفون الهاتف والحاسوب وافحص كلا منهما.'],
+ theory:'محاثة الملف (L) تقاس بالهنري (H) وتزداد مع <b>مربع عدد اللفات</b> تقريبا، وتزداد كثيرا عند وضع <b>قلب حديدي</b> بدل الهواء. اذا ضاعفت اللفات تتضاعف المحاثة نحو اربع مرات. الملف السليم يعطي بالاوميتر مقاومة صغيرة، والمقطوع يعطي ما لا نهاية.',
+ quiz:[['مضاعفة عدد لفات الملف تجعل المحاثة تقريبا:',['ضعفها','اربعة اضعافها','نصفها'],1],['وحدة المحاثة:',['الفاراد','الهنري','الاوم'],1]]},
+{id:'12',u:3,page:67,time:'ساعتان',sim:'scope',cfg:{gen:true,measure:true},
+ t:'توليد اشارات متناوبة',
+ goal:'ان يكون الطالب قادرا على توليد اشارات متناوبة وقياس خصائصها (Vp و Vp-p و T).',
+ eq:['جهاز افوميتر رقمي وتناظري','مولد الدالة Function Generator','راسم الاشارة Oscilloscope','حاسوب فيه EWB'],
+ steps:['ارتدِ بدلة العمل.','وصّل مولد الدالة مع راسم الاشارة وحقق موجة جيبية 2V بتردد 10Hz.','قس Vp و Vp-p و T باستخدام راسم الاشارة.','اعد الخطوات للاشارة المربعة بسعة 4Vp-p وتردد 2kHz.','اعد الخطوات ببرنامج EWB للاشارات الجيبية والمثلثة والمربعة.'],
+ theory:'<b>Vp</b> القيمة العظمى، <b>Vp-p = 2 × Vp</b> من القمة للقمة، و<b>T</b> زمن الدورة الواحدة، و<b>f = 1 ÷ T</b> بالهيرتز. القيمة الفعالة للموجة الجيبية V<sub>rms</sub> = 0.707 × Vp.',
+ quiz:[['موجة Vp = 2V، اذن Vp-p =',['1V','4V','2V'],1],['تردد 10Hz يعني ان الدورة T =',['10 s','0.1 s','1 s'],1]]},
+{id:'13',u:3,page:70,time:'ساعتان',sim:'trafo',
+ t:'المحولات الكهربائية',
+ goal:'ان يكون الطالب قادرا على قياس والتمييز بين المحولات الكهربائية.',
+ eq:['جهاز افوميتر رقمي وتناظري','محولة قدرة 220V/12V','محولة خرج ومحولة قيادة','محولة شحن هاتف','حقيبة ادوات'],
+ steps:['ارتدِ بدلة العمل.','تعرّف على انواع المحولات (القدرة، الخرج، القيادة) وميّز بينها.','افحص المحولات بالاوميتر وسجل مقاومة الملف الابتدائي والثانوي لكل منها.','حدد طرف الفولتية العالي والواطئ من الخطوة 3.','افحص محولة تالفة (حرق او قصر) بالاوميتر وسجل النتائج.','فكك محولة شحن الهاتف وسجل فولتية المصدر والفولتية الخارجة.'],
+ theory:'المحولة ملفان معزولان على قلب حديدي. <b>Vs / Vp = Ns / Np</b>. الملف ذو الفولتية العالية لفاته كثيرة وسلكه رفيع فتكون <b>مقاومته اكبر</b>. اذا قرأ الاوميتر ما لا نهاية على ملف فهو <b>مقطوع</b>، واذا وجد اتصال بين الملفين او مع القلب فهناك <b>قصر</b>.',
+ quiz:[['طرف الفولتية العالية في المحولة الخافضة هو الملف ذو:',['المقاومة الاكبر','المقاومة الاصغر','المقاومة صفر'],0],['محولة 220V الى 12V هي:',['رافعة','خافضة','عزل'],1]]},
+/* ---------- UNIT 4 ---------- */
+{id:'14',u:4,page:78,time:'ساعتان',sim:'diode',
+ t:'فحص الثنائيات المستخدمة في الدوائر الالكترونية والاجهزة المحمولة',
+ goal:'ان يكون الطالب قادرا على فحص الثنائيات المستخدمة في الدوائر الالكترونية والاجهزة المحمولة.',
+ eq:['جهاز ملتيميتر رقمي','ثنائي تقويم (2)','ثنائي زينر 3.3V','ثنائيات باعثة للضوء (احمر، اخضر، اصفر)','ثنائي ضوئي','لوحة هاتف وحاسوب محمول'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة لفحص الثنائي (انحياز امامي ثم عكسي).','حدد احد الثنائيات المستخدمة في الاجهزة المحمولة.','افحص ثنائي زينر 3.3V.','افحص ثنائي الانبعاث الضوئي الاصفر بوضع الانود على الموجب.','اعد فحص الثنائي الاحمر والاخضر.','الثنائي الضوئي في الهاتف يغلق فلاش الكاميرا في الضوء.','حدد الثنائي الضوئي في لوحة الهاتف واحجب الضوء عنه ثم سلطه.','حدد ثنائيات تنظيم الفولتية على لوحة الحاسوب المحمول.'],
+ theory:'نضع الملتيميتر على وضع الثنائي. <b>الانحياز الامامي</b> (الاحمر على الانود): قراءة فولتية الحاجز (السليكون 0.6 - 0.7V، والـLED بين 1.8 - 3V ويضيء خافتا). <b>الانحياز العكسي:</b> القراءة OL. اذا قرأ صفرا بالاتجاهين فهو <b>مقصور</b>، واذا قرأ OL بالاتجاهين فهو <b>مفتوح</b>.',
+ quiz:[['ثنائي سليكون سليم بالانحياز الامامي يقرأ تقريبا:',['0.65 V','OL','0 V'],0],['ثنائي يقرأ OL بالاتجاهين:',['سليم','مفتوح (تالف)','مقصور'],1]]},
+{id:'15',u:4,page:80,time:'ساعتان',sim:'zener',
+ t:'كيفية عمل ثنائي زينر في الانحياز العكسي (Reverse biased) كمثبت للفولتية',
+ goal:'ان يكون الطالب قادرا على معرفة الفرق بين الدايود العادي وثنائي زينر.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','لوحة تدريبية','مجهز قدرة (0 - 20)V','ثنائي زينر 6V','مقاومة 100Ω','مصباح 6V','حاسوب فيه EWB'],
+ steps:['ارتدِ بدلة العمل.','اربط الدائرة واملأ الجدول بتغيير فولتية الدخل.','سجل ماذا يحدث للمصباح عند تغيّر الفولتية.','ارفع دايود زينر والمقاومة وسجل التغير على المصباح.','اعد الخطوات ببرنامج EWB.'],
+ theory:'ثنائي زينر يربط <b>بالانحياز العكسي</b>. عندما تزيد فولتية الدخل عن فولتية زينر (Vz) يبدأ بالتوصيل و<b>يثبت الفولتية على طرفيه</b> عند Vz، والفرق يسقط على المقاومة. لذلك يبقى المصباح الموصول معه على التوازي بتوهج ثابت. اذا ازلنا الزينر ترتفع الفولتية على المصباح مع الدخل وقد يحترق.',
+ quiz:[['يعمل ثنائي زينر كمثبت للفولتية في الانحياز:',['الامامي','العكسي','لا يهم'],1],['زينر 6V ودخل 12V، الفولتية على الحمل تقريبا:',['12V','6V','0V'],1]]},
+{id:'16',u:4,page:82,time:'ساعتان',sim:'led',
+ t:'بناء دائرة لتشغيل ثنائي الانبعاث الضوئي والثنائي الذي يتحسس بالضوء',
+ goal:'ان يكون الطالب قادرا على تشغيل ثنائي الانبعاث الضوئي والثنائي الذي يتحسس بالضوء.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','ثنائيات باعثة للضوء','ثنائي ضوئي','مقاومات متنوعة','مصدر مستمر (Vdc)'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدوائر العملية لتشغيل ثنائي الانبعاث الضوئي.','غيّر الفولتية المسلطة على الثنائي بالانحياز الامامي الى 6V وسجل الظاهرة.','سجل التيار المار في الدائرة.','نفذ الدائرة العملية لتشغيل الثنائي الضوئي.','ضع Vin = 12V. سجل تيار الدائرة مع ضوء الغرفة ثم سجل VOUT.','قرّب مصدر الضوء من الثنائي وسجل التيار ثم VOUT.'],
+ theory:'الـ<b>LED</b> يضيء بالانحياز الامامي ونضع معه <b>مقاومة محددة للتيار</b>: I = (V − V<sub>LED</sub>) ÷ R. الـ<b>ثنائي الضوئي</b> يربط بالانحياز العكسي، ويمر فيه تيار صغير يزداد كلما زاد الضوء الساقط عليه، فيتغير جهد الخرج على المقاومة.',
+ quiz:[['لماذا نضع مقاومة مع الـLED؟',['لزيادة الضوء','لتحديد التيار وحمايته','لتغيير اللون'],1],['زيادة الضوء على الثنائي الضوئي تجعل تياره:',['يزداد','يقل','صفرا'],0]]},
+{id:'17-a',u:4,page:84,time:'ساعتان',sim:'rect',cfg:{filter:false},
+ t:'بناء دائرة لمقوم نصف موجة، ومقوم موجة كاملة باستخدام القنطرة',
+ goal:'ان يكون الطالب قادرا على المقارنة بين حالات التقويم.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','ثنائي تقويم IN4001','ثنائيات IN4009 (4)','مولد الدالة','راسم الاشارة','مقاومة 1kΩ','حاسوب فيه EWB'],
+ steps:['ارتدِ بدلة العمل.','اربط دائرة مقوم نصف موجة وادخل 4Vp-p بتردد 100Hz من مولد الدالة.','ضع راسم الاشارة على مخرج الدائرة.','ارسم واحسب Vp و Vp-p و T.','احسب Vdc حيث Vdc = Vp ÷ π.','نفذ الدائرة ببرنامج EWB.','اربط دائرة مقوم الموجة الكاملة (القنطرة) واعد الخطوات حيث Vdc = 2Vp ÷ π.','نفذ الدائرة ببرنامج EWB.'],
+ theory:'<b>نصف الموجة:</b> ثنائي واحد يمرر النصف الموجب فقط، Vdc = Vp ÷ π.<br><b>الموجة الكاملة بالقنطرة:</b> اربعة ثنائيات تقلب النصف السالب، فيصبح للخرج قمتان في كل دورة وتردده ضعف تردد الدخل، Vdc = 2Vp ÷ π. (نطرح هبوط الثنائيات تقريبا 0.7V لكل ثنائي في المسار.)',
+ quiz:[['مقوم نصف الموجة يمرر:',['النصفين','نصف موجة فقط','لا شيء'],1],['تردد خرج مقوم القنطرة لدخل 100Hz:',['100Hz','200Hz','50Hz'],1]]},
+{id:'17-b',u:4,page:85,time:'ساعتان',sim:'rect',cfg:{filter:true},
+ t:'مقوم نصف موجة مع مرشح',
+ goal:'ان يكون الطالب قادرا على بناء دائرة مقوم نصف موجة مع مرشح ومعرفة تأثير المتسعة على خرج الاشارة.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','ثنائي IN4001','مولد الدالة','راسم الاشارة OSC','مقاومة 1kΩ','متسعة 5000µF (حسب البطاقة)','حاسوب فيه EWB'],
+ steps:['ارتدِ بدلة العمل.','اربط دائرة مقوم نصف الموجة مع المتسعة.','اربط مولد الدالة وادخل 5Vp-p بتردد 10Hz.','ارسم الاشارة الداخلة والخارجة على راسم الاشارة واحسب T و Vp-p.','نفذ الدائرة ببرنامج EWB.'],
+ theory:'المتسعة توضع على التوازي مع الحمل: تشحن عند قمة الموجة ثم <b>تتفرغ ببطء</b> في الحمل بين القمم، فيصبح الخرج شبه مستمر مع تموج صغير (Ripple). كلما كبرت السعة او مقاومة الحمل <b>قل التموج</b>.',
+ quiz:[['وظيفة المتسعة بعد المقوم:',['تنعيم الخرج وتقليل التموج','زيادة التردد','عكس الاشارة'],0],['زيادة السعة تجعل التموج:',['يزداد','يقل','لا يتغير'],1]]},
+/* ---------- UNIT 5 ---------- */
+{id:'18',u:5,page:94,time:'ساعتان',sim:'bjt',
+ t:'فحص الترانزستورات ثنائي القطب (Bipolar junction transistor) نوع PNP و NPN باستخدام اجهزة القياس',
+ goal:'ان يكون الطالب قادرا على فحص الترانزستور واستخراج خواصه.',
+ eq:['جهاز ملتيميتر رقمي','جهاز ملتيميتر تناظري','حقيبة ادوات واسلاك توصيل','ترانزستورات مختلفة الانواع'],
+ steps:['ارتدِ بدلة العمل.','اقرأ المقاومة بين القاعدة والباعث وبين القاعدة والجامع بالاتجاهين.','نفذ خطوات الفحص الستة وسجل القراءة في كل خطوة وحدد نوع الترانزستور.'],
+ theory:'الترانزستور ثنائي القطب يشبه <b>ثنائيين</b>: (القاعدة–الباعث) و(القاعدة–الجامع). في <b>NPN</b> نضع الموجب (الاحمر) على القاعدة فيوصل الثنائيان (0.6 - 0.7V)، وفي <b>PNP</b> نضع السالب على القاعدة. بين الجامع والباعث يجب ان تكون القراءة OL بالاتجاهين.',
+ quiz:[['في NPN يوصل الثنائيان عندما يكون المجس الاحمر على:',['القاعدة','الجامع','الباعث'],0],['القراءة بين الجامع والباعث لترانزستور سليم:',['OL بالاتجاهين','0V','0.7V'],0]]},
+{id:'19',u:5,page:95,time:'ساعتان',sim:'tswitch',
+ t:'بناء دائرة عملية لاستخدام الترانزستور كمفتاح الكتروني (Transistor As Switch)',
+ goal:'ان يكون الطالب قادرا على استخدام الترانزستور كمفتاح الكتروني.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','ترانزستور BC107','ثنائي باعث للضوء','مقاومة 1kΩ و 4.7kΩ','مجهز قدرة (0 - 12)V (2)','مفتاح'],
+ steps:['ارتدِ بدلة العمل.','اربط الدائرة ولاحظ تأثير المصدر المستمر على عمل الثنائي الباعث للضوء مع المفتاح.','ارفع المفتاح وضع بدلا عنه ترانزستور BC107 ولاحظ عمل الثنائي.','غذِّ قاعدة الترانزستور ببطارية 2V ومقاومة لحمايته.','احسب التيار المار في الثنائي وفي قاعدة الترانزستور.','قارن بين التيارين.','بيّن سبب وضع بطارية 2V على القاعدة.','اعد الخطوات بطريقة EWB.'],
+ theory:'الترانزستور مفتاح: بدون تيار قاعدة يكون في <b>القطع (OFF)</b> فلا يمر تيار جامع. عند تسليط جهد على القاعدة (اكبر من 0.7V عبر مقاومة) يدخل <b>الاشباع (ON)</b> ويمر تيار جامع كبير يشغل الـLED. تيار القاعدة الصغير يتحكم بتيار جامع اكبر بكثير: I<sub>C</sub> ≈ β × I<sub>B</sub>.',
+ quiz:[['لكي يعمل الترانزستور NPN كمفتاح مغلق نحتاج:',['جهدا على القاعدة اكبر من 0.7V','قطع القاعدة','عكس المصدر'],0],['تيار القاعدة مقارنة بتيار الجامع:',['اكبر','اصغر بكثير','مساو'],1]]},
+{id:'20',u:5,page:99,time:'ساعتان',sim:'dcamp',
+ t:'بناء دائرة الربط المباشر في المكبرات متعددة المراحل (Direct Coupling)',
+ goal:'ان يكون الطالب قادرا على استخدام الربط المباشر بين الترانزستورات.',
+ eq:['جهاز ملتيميتر رقمي','ترانزستور BC108 (2)','مقاومات 15kΩ و 2.2kΩ وغيرها','مجهز قدرة (0 - 30)V (2)','مولد دالة','راسم اشارة','حاسوب فيه EWB'],
+ steps:['ارتدِ بدلة العمل.','اربط الدائرة (مرحلتان بالربط المباشر).','جهز فولتية مستمرة 15V و 4V.','احسب الفولتية الخارجة بالفولتميتر مرة وبراسم الاشارة مرة.','بيّن نوعية الاشارة الخارجة من المكبر.','ارسم الاشارة الداخلة والخارجة وقارن بينهما.','اعد الخطوات بطريقة EWB.'],
+ theory:'في <b>الربط المباشر</b> يتصل خرج المرحلة الاولى بقاعدة الثانية بلا متسعة، فيكبّر الاشارات المستمرة والبطيئة جدا. <b>الربح الكلي = ربح المرحلة الاولى × ربح الثانية</b>. كل مرحلة باعث مشترك تعكس الطور 180°، فالمرحلتان تعيدان الطور كما كان. اذا زاد الدخل كثيرا يتشبع الخرج ويُقص عند حدود المصدر.',
+ quiz:[['ربح مرحلتين 10 و 20 يعطي ربحا كليا:',['30','200','10'],1],['ميزة الربط المباشر:',['يكبر الاشارات المستمرة والبطيئة','يمنع المستمر','لا يحتاج مصدرا'],0]]},
+/* ---------- UNIT 6 ---------- */
+{id:'21',u:6,page:107,time:'ساعتان',sim:'opamp',cfg:{mode:'open'},
+ t:'بناء دائرة عملية لمكبر العمليات بدون تغذية عكسية',
+ goal:'تعريف الطالب بمكبر العمليات وبناء دائرة مكبر بدون تغذية عكسية.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','مكبر عمليات 741','مولد الدالة','راسم الاشارة','لوحة Breadboard','مجهز قدرة ±15V'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة.','اضبط مولد الدالة على 4V وتردد 1Hz.','اضبط المصدر المستمر (المرجع) على 5V.','وصّل راسم الاشارة على خرج المكبر وانظر شكل الاشارة الخارجة.','ارفع مولد الدالة الى 6V وتردد 5Hz ولاحظ الخرج.','ما شكل الاشارة الخارجة؟ علل ذلك وما الفائدة منه؟','نفذ الخطوات ببرنامج EWB.'],
+ theory:'بدون تغذية عكسية يكون ربح المكبر <b>هائلا</b> (حوالي 200000)، فاي فرق صغير بين المدخلين يرسل الخرج الى <b>التشبع</b> (+Vsat او −Vsat تقريبا ±13V). لذلك يعمل كـ<b>مقارن (Comparator)</b>: الخرج موجب عندما V+ > V− وسالب بالعكس، فتتحول الموجة الجيبية الى مربعة.',
+ quiz:[['مكبر العمليات بلا تغذية عكسية يعمل كـ:',['مقارن','مكبر خطي دقيق','مقاومة'],0],['شكل الخرج لدخل جيبي يتجاوز المرجع:',['جيبي','مربع','مثلث'],1]]},
+{id:'22-a',u:6,page:108,time:'ساعتان',sim:'opamp',cfg:{mode:'inv'},
+ t:'بناء دائرة عملية لمكبر العمليات عاكس للطور',
+ goal:'التعرف على تركيب دائرة المكبر العاكس وحساب ربحها ومعرفة شكل الاشارة الخارجة.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','مكبر عمليات 741','مقاومات','مولد الدالة','راسم الاشارة','مجهز قدرة (0 - 30)V'],
+ steps:['ارتدِ بدلة العمل.','اربط الدائرة (R1 = 10kΩ، Rf = 100kΩ، دخل 1V بتردد 1Hz).','احسب الربح المثالي G من نسبة المقاومتين.','ارسم الاشارة الداخلة والخارجة على ورق بياني.','غيّر الفولتية الداخلة ولاحظ تأثيرها على المخرج.','احسب الفولتية الخارجة بالافوميتر.','اعد الخطوات ببرنامج EWB.'],
+ theory:'المكبر العاكس: الدخل على الطرف السالب عبر R1 والتغذية العكسية Rf. <b>G = − Rf ÷ R1</b>، والاشارة <b>تنعكس 180°</b>. اذا تجاوز الخرج حدود المصدر يحصل قص (تشبع).',
+ quiz:[['R1 = 10kΩ و Rf = 100kΩ، الربح =',['+10','−10','11'],1],['فرق الطور بين الدخل والخرج في المكبر العاكس:',['0°','180°','90°'],1]]},
+{id:'22-b',u:6,page:110,time:'ساعتان',sim:'opamp',cfg:{mode:'non'},
+ t:'بناء دائرة عملية لمكبر العمليات غير العاكس للطور',
+ goal:'التعرف على تركيب المكبر غير العاكس وحساب ربحه بقياس جهد الدخل والخرج.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','مكبر عمليات 741','مقاومات','مولد الدالة','راسم الاشارة','لوحة Breadboard'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة (R1 = 10kΩ، Rf = 10kΩ، دخل 1V بتردد 1Hz).','ارسم الاشارة الداخلة والخارجة.','احسب الفولتية الخارجة بالافوميتر او راسم الاشارة.','احسب الربح المثالي G من نسبة المقاومتين.','غيّر الفولتية الداخلة ولاحظ تأثيرها.','غيّر Rf لتكون اقل من R1 ولاحظ الخرج.','اعد الخطوات ببرنامج EWB.'],
+ theory:'المكبر غير العاكس: الدخل على الطرف الموجب. <b>G = 1 + Rf ÷ R1</b>، والخرج <b>بنفس طور</b> الدخل، والربح لا يقل عن 1.',
+ quiz:[['R1 = Rf = 10kΩ، الربح =',['1','2','0'],1],['طور الخرج في المكبر غير العاكس:',['نفس طور الدخل','معكوس 180°','90°'],0]]},
+{id:'23-a',u:6,page:113,time:'ساعتان',sim:'opamp',cfg:{mode:'sub'},
+ t:'بناء دائرة عملية لمكبر العمليات الطارح',
+ goal:'تعريف الطالب بتركيب دائرة المكبر الطارح والتحقق ان الجهد الخارج هو طرح جهدي الدخل.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','مكبر عمليات 741','مقاومات 100kΩ (4)','مولد الدالة (2)','راسم الاشارة','مفتاحان S1 و S2'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة.','ادخل V1 = 5V بتردد 1Hz و V2 = 10V بتردد 2Hz.','ارسم الاشارة الخارجة في حالة S1 = ON و S2 = OFF.','اعد في حالة S1 = OFF و S2 = ON.','اجعل S1 = ON و S2 = ON وارسم الخرج ولاحظ التغير.','اعد الخطوات ببرنامج EWB.'],
+ theory:'عندما تكون المقاومات الاربع متساوية: <b>Vout = V2 − V1</b> (V2 على الطرف الموجب و V1 على السالب). فتح احد المفتاحين يجعل دخله صفرا.',
+ quiz:[['V1 = 5V و V2 = 10V والمقاومات متساوية، Vout =',['15V','5V','−5V'],1],['اذا S2 = OFF و S1 = ON فان Vout =',['−V1','V1','0'],0]]},
+{id:'23-b',u:6,page:115,time:'ساعتان',sim:'opamp',cfg:{mode:'sum'},
+ t:'بناء دائرة عملية لمكبر العمليات الجامع',
+ goal:'تعريف الطالب بتركيب دائرة المكبر الجامع والتحقق ان الجهد الخارج هو جمع جهود الدخل.',
+ eq:['جهاز ملتيميتر رقمي','مكبر عمليات 741','مقاومات','مولد الدالة (2)','راسم الاشارة','مجهز قدرة (0 - 30)V','مفتاحان'],
+ steps:['ارتدِ بدلة العمل.','اربط الدائرة.','ادخل V1 = 1V بتردد 5Hz و V2 = 5V بتردد 1Hz.','ارسم الاشارة الخارجة في حالة S1 = ON و S2 = OFF.','اعد في حالة S1 = OFF و S2 = ON.','اجعل S1 = ON و S2 = ON وارسم الخرج.','بدل احد المصادر المتناوبة بفولتية مستمرة 5V واعد الخطوات.','ارسم الاشارات الخارجة في الخطوة 7.','اعد الخطوات ببرنامج EWB.'],
+ theory:'المكبر الجامع العاكس: <b>Vout = −Rf × (V1/R1 + V2/R2)</b>، ومع تساوي المقاومات Vout = −(V1 + V2). عند جمع جيبيتين مختلفتي التردد يظهر خرج مركب، وعند جمع مستمر مع متناوب تنزاح الموجة للاعلى او الاسفل.',
+ quiz:[['مقاومات متساوية، V1 = 1V و V2 = 5V (مستمرة)، Vout =',['6V','−6V','4V'],1],['جمع جهد مستمر مع موجة جيبية يؤدي الى:',['ازاحة الموجة','الغائها','مضاعفة ترددها'],0]]},
+/* ---------- UNIT 7 ---------- */
+{id:'24-a',u:7,page:123,time:'ساعتان',sim:'osc',cfg:{type:'rc'},
+ t:'المذبذب المزحزح للطور (RC Phase Shift Oscillator) وقياس الاشارة الخارجة',
+ goal:'تعليم الطالب كيفية توليد موجة جيبية بوساطة المذبذب RC واجراء القياسات على الدائرة.',
+ eq:['جهاز ملتيميتر رقمي وتناظري','حاسوب فيه EWB','لوحة Breadboard','مصدر مستمر','ترانزستور BC107A','مقاومات','مكثفات','راسم الاشارة'],
+ steps:['ارتدِ بدلة العمل.','وصّل الدائرة العملية للمذبذب.','وصّل راسم الاشارة على دخل المذبذب (القاعدة) والخرج على الجامع.','غيّر جهد مصدر التغذية ببطء الى ان تبدأ الدائرة بالتذبذب ثم اضبطه.','ثبت الفولتية المستمرة على 11V.','ارسم اشارة الدخل والخرج ثم اوجد تردد الخرج.','احسب تردد المذبذب بالقانون f = 0.065 ÷ RC.','سجل سعة الاشارة الخارجة.','اعد الخطوات ببرنامج EWB.'],
+ theory:'المكبر يعطي ازاحة 180° وثلاث مراحل RC تعطي 180° اخرى، فتصبح التغذية <b>موجبة (360°)</b> فتتولد موجة جيبية بلا دخل خارجي. التردد: <b>f = 1 ÷ (2π RC √6) ≈ 0.065 ÷ RC</b>. لا يبدأ التذبذب الا اذا كان ربح المكبر كافيا (≥ 29)، لذلك نرفع جهد التغذية حتى يبدأ.',
+ quiz:[['ثلاث مراحل RC في المذبذب تعطي ازاحة طور مقدارها:',['90°','180°','360°'],1],['R = 10kΩ و C = 0.01µF، التردد تقريبا =',['650 Hz','65 Hz','6.5 kHz'],0]]},
+{id:'24-b',u:7,page:127,time:'ساعتان',sim:'osc',cfg:{type:'hartley'},
+ t:'مذبذب هارتلي (Hartley Oscillator)',
+ goal:'تعليم الطالب كيفية تحقيق مذبذب هارتلي ومعرفة شكل وتردد الاشارة الخارجة.',
+ eq:['حاسوب فيه EWB','لوحة Breadboard','مجهز قدرة مستمر (VDC)','مكثف 0.1µF','محولة (ملف بنقطة وسطية)','جهاز ملتيميتر (AVO)','راسم الاشارة'],
+ steps:['ارتدِ بدلة العمل.','نفذ الدائرة العملية.','اربط راسم الاشارة على مخرج الدائرة.','اجعل المفتاح SW في حالة ON.','بيّن شكل الاشارة في هذه الحالة.','اجعل المفتاح SW في حالة OFF وبيّن شكل الاشارة الخارجة.','ارسم الاشارة الخارجة من الخطوة 5 واحسب سعتها.','اربط دائرة مذبذب هارتلي بطريقة EWB واعد الخطوات.'],
+ theory:'مذبذب هارتلي دائرة رنين LC فيها <b>ملفان (X1 و X2)</b> ومكثف (X3). التردد: <b>f = 1 ÷ (2π √(L<sub>T</sub> × C))</b> حيث L<sub>T</sub> = L1 + L2. المفتاح SW يكمل مسار التغذية الراجعة: عند OFF يتوقف التذبذب.',
+ quiz:[['في مذبذب هارتلي X1 و X2 هما:',['مكثفات','ملفات','مقاومات'],1],['زيادة المكثف C تجعل التردد:',['يقل','يزداد','لا يتغير'],0]]}
+];
+
+var _el=el;el=function(tag,attrs,parent,txt){var anc=attrs&&attrs['text-anchor'],ar=tag==='text'&&txt!==undefined&&/[\u0600-\u06FF]/.test(txt);var e=_el(tag,attrs,parent,txt);
+  if(tag==='text'){if(ar){e.setAttribute('direction','rtl');e.setAttribute('unicode-bidi','embed');if(anc==='start')anc='end';else if(anc==='end')anc='start'}if(anc)e.style.textAnchor=anc}return e};
+/* ---------- shared bench parts ---------- */
+function segc(box,label,opts,val,on){var w=document.createElement('div');if(label){var l=document.createElement('div');l.className='lab-l';l.textContent=label;w.appendChild(l)}
+  var s=document.createElement('div');s.className='seg';opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('data-v',o[0]);b.setAttribute('aria-pressed',String(o[0]===val));
+    b.addEventListener('click',function(){$$('button',s).forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});on(o[0])});s.appendChild(b)});w.appendChild(s);box.appendChild(w);
+  return{set:function(v){$$('button',s).forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-v')===String(v)))})}}}
+function btnc(box,txt,on,ghost){var b=document.createElement('button');b.type='button';b.className='btn'+(ghost?' ghost':'');b.textContent=txt;b.addEventListener('click',on);box.appendChild(b);return b}
+function row(box){var d=document.createElement('div');d.className='ctl';box.appendChild(d);return d}
+function fmt(v,u,d){return eng0(v,u)}
+/* analog or digital meter drawn in svg */
+function meter(g,x,y,o){ /* o:{label,val,unit,max,analog,txt} */
+  var w=150,h=96;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:12,fill:o.analog?'#F4E9C9':'#2B2F36',stroke:'var(--fg)','stroke-width':2},g);
+  if(o.analog){var r=58,cx=x,cy=y+30;el('path',{d:'M'+(cx-r*Math.cos(.5))+' '+(cy-r*Math.sin(.5))+'A'+r+' '+r+' 0 0 1 '+(cx+r*Math.cos(.5))+' '+(cy-r*Math.sin(.5)),fill:'none',stroke:'#7A5200','stroke-width':2},g);
+    for(var i=0;i<=10;i++){var a=Math.PI-.5-(Math.PI-1)*i/10;el('line',{x1:cx+r*Math.cos(a),y1:cy-r*Math.sin(a),x2:cx+(r-(i%5?5:9))*Math.cos(a),y2:cy-(r-(i%5?5:9))*Math.sin(a),stroke:'#7A5200','stroke-width':1.5},g)}
+    var f=isFinite(o.val)?Math.max(-.02,Math.min(1.04,(o.val||0)/(o.max||1))):1.04,an=Math.PI-.5-(Math.PI-1)*f;
+    el('line',{x1:cx,y1:cy,x2:cx+(r-4)*Math.cos(an),y2:cy-(r-4)*Math.sin(an),stroke:'#C92A2A','stroke-width':2.5,'stroke-linecap':'round'},g);
+    el('text',{x:x,y:y+40,style:'font:700 11px var(--font);fill:#5C3D00;stroke:none','text-anchor':'middle'},g,o.label+' · '+(o.unit||''))}
+  else{el('rect',{x:x-62,y:y-30,width:124,height:40,rx:5,fill:'#9FC6A0'},g);
+    el('text',{x:x,y:y-2,'text-anchor':'middle',style:'font:700 22px "Courier New",monospace;fill:#14281A;stroke:none'},g,o.txt!==undefined?o.txt:(isFinite(o.val)?eng0(o.val,o.unit):'OL'));
+    el('text',{x:x,y:y+34,'text-anchor':'middle',style:'font:600 12px var(--font);fill:#E8EEF5;stroke:none'},g,o.label)}}
+function lampG(g,x,y,b,burnt){var gl=el('circle',{cx:x,cy:y,r:30,fill:'var(--amber)',opacity:burnt?0:Math.min(.9,b*.9)},g);
+  el('circle',{cx:x,cy:y,r:16,fill:'var(--surface)',stroke:burnt?'var(--bad)':'var(--fg)','stroke-width':2.5},g);
+  el('path',{d:'M'+(x-11)+' '+(y-11)+'L'+(x+11)+' '+(y+11)+'M'+(x+11)+' '+(y-11)+'L'+(x-11)+' '+(y+11),stroke:burnt?'var(--bad)':'var(--fg)','stroke-width':2.2},g)}
+function battG(g,x,y,lab,vert){if(vert===false){el('line',{x1:x-6,y1:y-16,x2:x-6,y2:y+16,stroke:'var(--fg)','stroke-width':3},g);el('line',{x1:x+6,y1:y-9,x2:x+6,y2:y+9,stroke:'var(--fg)','stroke-width':6},g);if(lab)el('text',{x:x,y:y-24,'class':'lbl sm'},g,lab);return}
+  el('line',{x1:x-18,y1:y-6,x2:x+18,y2:y-6,stroke:'var(--fg)','stroke-width':3},g);el('line',{x1:x-10,y1:y+6,x2:x+10,y2:y+6,stroke:'var(--fg)','stroke-width':6},g);if(lab)el('text',{x:x-34,y:y+4,'class':'lbl sm'},g,lab)}
+function resG(g,x,y,lab,vert){var d=vert?'M'+x+' '+(y-26):'M'+(x-26)+' '+y;for(var i=0;i<7;i++){d+=vert?'L'+(x+(i%2?9:-9))+' '+(y-21+i*7):'L'+(x-21+i*7)+' '+(y+(i%2?9:-9))}d+=vert?'L'+x+' '+(y+26):'L'+(x+26)+' '+y;
+  el('path',{d:d,fill:'none',stroke:'#C2410C','stroke-width':3,'stroke-linejoin':'round'},g);if(lab)el('text',vert?{x:x+18,y:y+4,'class':'lbl sm','text-anchor':'start'}:{x:x,y:y-16,'class':'lbl sm'},g,lab)}
+function W(g,d){el('path',{d:d,'class':'wire'},g)}
+/* oscilloscope: traces [{f(t),col,label}], vdiv volts/div, tdiv s/div */
+function scope(g,x,y,w,h,tr,vdiv,tdiv,ofs){
+  el('rect',{x:x,y:y,width:w,height:h,rx:8,fill:'#0E1F17',stroke:'var(--fg)','stroke-width':2},g);
+  for(var i=1;i<10;i++)el('line',{x1:x+w*i/10,y1:y,x2:x+w*i/10,y2:y+h,stroke:'#1F4A33','stroke-width':i===5?1.5:.8},g);
+  for(i=1;i<8;i++)el('line',{x1:x,y1:y+h*i/8,x2:x+w,y2:y+h*i/8,stroke:'#1F4A33','stroke-width':i===4?1.5:.8},g);
+  tr.forEach(function(t,k){var p='';for(var j=0;j<=300;j++){var tt=(j/300)*10*tdiv+(ofs||0),v=t.f(tt),yy=y+h/2-(v/vdiv)*(h/8)+(t.shift||0);yy=Math.max(y+1,Math.min(y+h-1,yy));p+=(j?'L':'M')+(x+w*j/300).toFixed(1)+' '+yy.toFixed(1)}
+    el('path',{d:p,fill:'none',stroke:t.col,'stroke-width':2.2},g);if(t.label)el('text',{x:x+8,y:y+16+k*16,'text-anchor':'start',style:'font:700 12px var(--font);stroke:none;fill:'+t.col},g,t.label)});
+  el('text',{x:x+w-6,y:y+h+16,'text-anchor':'end','class':'lbl sm'},g,'Volt/div = '+eng0(vdiv,'V')+'   Time/div = '+eng0(tdiv,'s'))}
+function wave(type,vpp,f,ph){var A=vpp/2;return function(t){var x=(t*f+(ph||0))%1;if(x<0)x+=1;
+  if(type==='sine')return A*Math.sin(2*Math.PI*x);if(type==='square')return x<.5?A:-A;if(type==='tri')return x<.5?A*(4*x-1):A*(3-4*x);return A*(2*x-1)}}
+function niceDiv(v){var s=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50];for(var i=0;i<s.length;i++)if(v<=s[i]*4)return s[i];return 50}
+function niceT(T){var s=[1e-6,2e-6,5e-6,1e-5,2e-5,5e-5,1e-4,2e-4,5e-4,1e-3,2e-3,5e-3,.01,.02,.05,.1,.2,.5,1];for(var i=0;i<s.length;i++)if(T*2<=s[i]*10)return s[i];return 1}
+
+var SIMS={};
+/* 1. AVO meter */
+SIMS.avo=function(S,C,cfg,ctx){
+  var src={c15:['عمود 1.5V',1.52],c9:['عمود 9V',9.3],ph:['بطارية هاتف',3.85],lap:['بطارية حاسوب',11.1],car:['بطارية سيارة',12.6],c3:['ثلاثة اعمدة',4.55]},k='c15',an=true,mode='V';
+  segc(C,'نوع الجهاز',[['a','تناظري'],['d','رقمي']],'a',function(v){an=v==='a';draw()});
+  segc(C,'المقياس',[['V','فولتميتر (توازي)'],['A','اميتر مع مصباح (توالي)']],'V',function(v){mode=v;draw()});
+  var sel=document.createElement('select');Object.keys(src).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=src[x][0];sel.appendChild(o)});sel.addEventListener('change',function(){k=sel.value;draw()});
+  var l=document.createElement('label');l.className='lab-l';l.textContent='المصدر المقاس';C.appendChild(l);C.appendChild(sel);
+  function val(){var V=src[k][1];return mode==='V'?V:V/(1.5/0.3)*(k==='c15'?1:1)}
+  function draw(){S.innerHTML='';var V=src[k][1],I=Math.min(V,1.6)/5;
+    el('rect',{x:60,y:150,width:120,height:70,rx:10,fill:'var(--surface2)',stroke:'var(--fg)','stroke-width':2},S);el('text',{x:120,y:190,'class':'lbl'},S,src[k][0]);
+    el('text',{x:75,y:168,'class':'lbl',style:'fill:var(--pos)'},S,'+');el('text',{x:165,y:168,'class':'lbl'},S,'−');
+    if(mode==='V'){W(S,'M75 150V80H300M165 150V110H300');meter(S,380,95,{analog:an,val:V,max:an?(V>10?50:10):1,unit:'V',label:an?'DCV مدى '+(V>10?50:10):'DC V'})}
+    else{W(S,'M75 150V80H330M165 150V250H480V130');lampG(S,480,110,I/0.3,false);meter(S,380,80,{analog:an,val:I,max:.5,unit:'A',label:an?'DCA مدى 0.5':'DC A'});W(S,'M455 80H480V94')}
+    el('text',{x:300,y:330,'class':'lbl sm'},S,mode==='V'?'الفولتميتر على التوازي مع المصدر':'الاميتر على التوالي مع المصباح');
+    ctx.say(mode==='V'?'القراءة: <b>'+num(V)+' V</b>. '+(an?'في التناظري اختر مدى اكبر من القيمة المتوقعة ثم اقرأ موقع المؤشر.':'الرقمي يعطي القراءة مباشرة.'):'التيار المار في المصباح: <b>'+num(I,3)+' A</b> (المصباح يحتاج 1.5V، لذلك نقيسه مع عمود 1.5V).','good')}
+  ctx.cols(['المصدر','الجهاز','المقياس','القراءة']);ctx.read=function(){var V=src[k][1];return[src[k][0],an?'تناظري':'رقمي',mode==='V'?'فولت':'امبير',mode==='V'?num(V)+' V':num(Math.min(V,1.6)/5,3)+' A']};draw()};
+/* 2. Power supply */
+SIMS.psu=function(S,C,cfg,ctx){var V=3,lamp=3,on=true;
+  var f=field(C,{label:'فولتية مجهز القدرة',unit:'V',min:0,max:30,step:.5,value:3,lo:0,hi:30,on:function(v){V=v;draw()}});
+  segc(C,'المصباح',[[3,'3V'],[6,'6V'],[9,'9V'],[12,'12V']],3,function(v){lamp=v;burnt=false;draw()});
+  var bb=row(C);btnc(bb,'مفتاح الدائرة',function(){on=!on;draw()},true);btnc(bb,'مصباح جديد',function(){burnt=false;draw()},true);
+  var burnt=false;
+  function draw(){S.innerHTML='';if(on&&V>lamp*1.35)burnt=true;var b=on&&!burnt?Math.min(1.2,(V/lamp)**2):0;
+    el('rect',{x:40,y:110,width:150,height:120,rx:12,fill:'#33404D'},S);el('rect',{x:60,y:125,width:110,height:44,rx:5,fill:'#9FC6A0'},S);
+    el('text',{x:115,y:155,'text-anchor':'middle',style:'font:700 22px "Courier New",monospace;fill:#14281A;stroke:none'},S,num(V,1)+' V');
+    el('text',{x:115,y:220,'text-anchor':'middle',style:'font:600 12px var(--font);fill:#fff;stroke:none'},S,'Power Supply');
+    el('circle',{cx:85,cy:195,r:8,fill:'#E03131'},S);el('circle',{cx:145,cy:195,r:8,fill:'#222'},S);
+    W(S,'M85 195V280H420V230M145 195V250H300');W(S,'M300 250V90H420V140');
+    if(!on){el('line',{x1:300,y1:90,x2:330,y2:70,stroke:'var(--amber)','stroke-width':5},S)}
+    lampG(S,420,185,b,burnt);el('text',{x:470,y:190,'class':'lbl','text-anchor':'start'},S,'مصباح '+lamp+'V');
+    meter(S,520,300>0?300:0,{analog:false,val:V,unit:'V',label:'فولتميتر'});
+    if(burnt)ctx.say('<b>احترق المصباح!</b> الفولتية '+num(V)+' V اكبر بكثير من فولتيته المقررة '+lamp+'V. خفّض الفولتية واضغط "مصباح جديد".','bad');
+    else if(!on)ctx.say('المفتاح مفتوح: لا يمر تيار.','bad');
+    else ctx.say(V<lamp*.9?'التوهج <b>خافت</b> لان الفولتية اقل من '+lamp+'V.':V<=lamp*1.1?'التوهج <b>طبيعي</b>: الفولتية مناسبة للمصباح.':'التوهج <b>شديد</b>: انتبه، المصباح قد يحترق.','good')}
+  ctx.cols(['المصباح','فولتية المجهز','الحالة']);ctx.read=function(){return[lamp+'V',num(V)+' V',burnt?'احترق':(!on?'مطفأ':V<lamp*.9?'خافت':V<=lamp*1.1?'طبيعي':'شديد')]};draw()};
+/* 3. Function generator + scope */
+SIMS.scope=function(S,C,cfg,ctx){var type='sine',vpp=10,f=2,vd=2,td=.1,ph=0;
+  segc(C,'شكل الموجة',[['sine','جيبية'],['square','مربعة'],['tri','مثلثة'],['saw','سن المنشار']],'sine',function(v){type=v;draw()});
+  field(C,{label:'سعة مولد الدالة (Vp-p)',unit:'V',min:0.5,max:20,step:.5,value:10,lo:0.01,on:function(v){vpp=v;draw()}});
+  field(C,{label:'التردد',units:[['Hz',1],['kHz',1e3]],min:1,max:100,step:1,value:2,lo:0.001,on:function(v){f=v;draw()}});
+  var r=row(C);btnc(r,'ضبط تلقائي للشاشة',function(){vd=niceDiv(vpp/2);td=niceT(1/f);draw()},true);
+  var vS=segc(C,'Volt/div',[[.5,'0.5'],[1,'1'],[2,'2'],[5,'5']],2,function(v){vd=+v;draw()});
+  function draw(){S.innerHTML='';el('rect',{x:20,y:40,width:150,height:110,rx:10,fill:'#33404D'},S);
+    el('text',{x:95,y:70,'text-anchor':'middle',style:'font:700 13px var(--font);fill:#fff;stroke:none'},S,'Function Generator');
+    el('text',{x:95,y:100,'text-anchor':'middle',style:'font:700 16px "Courier New",monospace;fill:#9FE6A0;stroke:none'},S,eng0(f,'Hz'));
+    el('text',{x:95,y:125,'text-anchor':'middle',style:'font:700 14px "Courier New",monospace;fill:#FFD166;stroke:none'},S,num(vpp)+' Vpp');
+    W(S,'M170 95H215');el('text',{x:192,y:85,'class':'lbl sm'},S,'BNC');
+    scope(S,220,20,360,260,[{f:wave(type,vpp,f),col:'#4ADE80',label:'CH1'}],vd,td,ph);
+    var T=1/f;ctx.say('Vp = <b>'+num(vpp/2)+' V</b> ، Vp-p = <b>'+num(vpp)+' V</b> ، T = <b>'+eng0(T,'s')+'</b> ، f = 1 ÷ T = <b>'+eng0(f,'Hz')+'</b>. على الشاشة: الارتفاع '+num(vpp/vd,1)+' مربع × '+eng0(vd,'V')+'، والدورة '+num(T/td,1)+' مربع × '+eng0(td,'s')+'.','good')}
+  ctx.cols(['الموجة','Vp-p','Vp','T','f']);ctx.read=function(){return[{sine:'جيبية',square:'مربعة',tri:'مثلثة',saw:'سن المنشار'}[type],num(vpp)+' V',num(vpp/2)+' V',eng0(1/f,'s'),eng0(f,'Hz')]};
+  ctx.tick=function(dt){ph+=dt*.25*speed;if(!reduce&&f<5){draw()}};draw()};
+/* 4. Cells series/parallel */
+SIMS.cells=function(S,C,cfg,ctx){var mode=cfg.mode,n=4,shortI=-1,on=true,lampV=6,car=false;
+  segc(C,'عدد الاعمدة',[[2,'2'],[4,'4'],[8,'8']],4,function(v){n=+v;shortI=-1;draw()});
+  segc(C,'المصباح',[[3,'3V'],[6,'6V'],[12,'12V']],6,function(v){lampV=+v;draw()});
+  segc(C,'المصدر',[['c','اعمدة 1.5V'],['car','بطاريتا سيارة 6V']],'c',function(v){car=v==='car';shortI=-1;draw()});
+  var r=row(C);btnc(r,'المفتاح',function(){on=!on;draw()},true);btnc(r,'ازالة القصر',function(){shortI=-1;draw()},true);
+  function info(){var cv=car?6:1.5,cnt=car?2:n,V;if(mode==='s')V=cv*(cnt-(shortI>=0?1:0));else V=shortI>=0?0:cv;return{V:V,cnt:cnt,cv:cv}}
+  function draw(){S.innerHTML='';var o=info(),cnt=o.cnt,b=on?Math.min(1.3,(o.V/lampV)**2):0;
+    var x0=90,step=mode==='s'?Math.min(60,440/cnt):0;
+    if(mode==='s'){for(var i=0;i<cnt;i++){var x=x0+i*step;var g=el('g',{'class':'clk',tabindex:0,role:'button','aria-label':'عمود '+(i+1)},S);
+        el('rect',{x:x-22,y:150,width:44,height:26,rx:5,fill:shortI===i?'var(--bad)':'var(--accent)'},g);el('text',{x:x,y:168,'text-anchor':'middle',style:'font:700 11px var(--font);fill:#fff;stroke:none'},g,o.cv+'V');
+        (function(i){g.addEventListener('click',function(){shortI=shortI===i?-1:i;draw()})})(i);if(i<cnt-1)W(S,'M'+(x+22)+' 163H'+(x+step-22))}
+      W(S,'M'+(x0-22)+' 163H50V300H520V240');W(S,'M'+(x0+(cnt-1)*step+22)+' 163H'+Math.max(x0+(cnt-1)*step+40,330)+'V40H520V180')}
+    else{var ys=[];for(i=0;i<cnt;i++)ys.push(100+i*(200/Math.max(1,cnt-1||1)));if(cnt===1)ys=[180];
+      ys=ys.map(function(y,i){return 70+i*(230/(cnt))});
+      for(i=0;i<cnt;i++){var y=ys[i]+14;var g2=el('g',{'class':'clk',tabindex:0,role:'button'},S);el('rect',{x:180,y:y-12,width:50,height:24,rx:5,fill:shortI===i?'var(--bad)':'var(--accent)'},g2);el('text',{x:205,y:y+4,'text-anchor':'middle',style:'font:700 11px var(--font);fill:#fff;stroke:none'},g2,o.cv+'V');
+        (function(i){g2.addEventListener('click',function(){shortI=shortI===i?-1:i;draw()})})(i);W(S,'M140 '+y+'H180M230 '+y+'H280')}
+      W(S,'M140 '+(ys[0]+14)+'V'+(ys[cnt-1]+14));W(S,'M280 '+(ys[0]+14)+'V'+(ys[cnt-1]+14));W(S,'M140 '+(ys[cnt-1]+14)+'V330H520V240');W(S,'M280 '+(ys[0]+14)+'V50H520V180')}
+    lampG(S,520,210,b,false);el('text',{x:548,y:250,'class':'lbl sm','text-anchor':'start'},S,'مصباح '+lampV+'V');
+    if(!on)el('text',{x:420,y:215,'class':'lbl',style:'fill:var(--bad)'},S,'المفتاح مفتوح');
+    meter(S,420,120>0?120:0,{analog:false,val:o.V,unit:'V',label:'الفولتية الكلية'});
+    el('text',{x:300,y:375,'class':'lbl sm'},S,'اضغط على اي عمود لعمل دورة قصر (Short) عليه');
+    var m=(mode==='s'?'<b>توالي:</b> '+(shortI>=0?(o.cnt-1)+' اعمدة فعالة':o.cnt+' اعمدة')+' × '+o.cv+'V = <b>'+num(o.V)+' V</b>.':'<b>توازي:</b> الفولتية = فولتية العمود الواحد = <b>'+num(o.V)+' V</b>.');
+    if(shortI>=0)m+=mode==='s'?' القصر الغى عمودا فقلّت الفولتية وقلّ توهج المصباح.':' <b>خطر:</b> القصر في التوازي يقصر كل الاعمدة فتنطفئ الدائرة وتسخن الاعمدة.';
+    else if(on)m+=b>1.15?' المصباح يتوهج بشدة وقد يحترق.':b<.5?' التوهج خافت.':' التوهج جيد.';
+    ctx.say(m,shortI>=0&&mode==='p'?'bad':'good')}
+  ctx.cols(['المصدر','العدد','قصر؟','الفولتية الكلية']);ctx.read=function(){var o=info();return[car?'بطارية 6V':'عمود 1.5V',o.cnt,shortI>=0?'نعم':'لا',num(o.V)+' V']};draw()};
+/* 5. simple circuit */
+SIMS.simple=function(S,C,cfg,ctx){var sw=true,cut=false,type='toggle';
+  var r=row(C);btnc(r,'المفتاح ON / OFF',function(){if(type==='push')return;sw=!sw;draw()});btnc(r,'قطع / توصيل السلك',function(){cut=!cut;draw()},true);
+  segc(C,'نوع المفتاح',[['toggle','قلاب'],['single','احادي'],['push','بالضغط']],'toggle',function(v){type=v;sw=v!=='push';draw()});
+  var pb=btnc(row(C),'اضغط مع الاستمرار (مفتاح الضغط)',function(){},true);
+  pb.addEventListener('pointerdown',function(){if(type==='push'){sw=true;draw()}});['pointerup','pointerleave'].forEach(function(e){pb.addEventListener(e,function(){if(type==='push'){sw=false;draw()}})});
+  function draw(){S.innerHTML='';var closed=sw&&!cut;
+    battG(S,100,190,'1.5V');W(S,'M100 184V80H260');W(S,'M340 80H500V170');W(S,'M100 196V300H'+(cut?'280':'500')+(cut?'':'V210'));if(cut){W(S,'M320 300H500V210');el('text',{x:300,y:290,'class':'lbl',style:'fill:var(--bad)'},S,'✂')}
+    el('circle',{cx:260,cy:80,r:6,fill:'var(--fg)'},S);el('circle',{cx:340,cy:80,r:6,fill:'var(--fg)'},S);
+    el('line',{x1:260,y1:80,x2:sw?340:325,y2:sw?80:45,stroke:'var(--amber)','stroke-width':6,'stroke-linecap':'round'},S);
+    el('text',{x:300,y:40,'class':'lbl sm'},S,'مفتاح '+{toggle:'قلاب',single:'احادي',push:'بالضغط'}[type]);
+    lampG(S,500,190,closed?1:0,false);el('text',{x:528,y:245,'class':'lbl sm','text-anchor':'start'},S,'حمل');
+    ctx.say(closed?'الدائرة <b>مغلقة</b>: يمر تيار ويتوهج المصباح.':'الدائرة <b>مفتوحة</b>'+(cut?' (السلك مقطوع)':' (المفتاح OFF)')+': لا يمر تيار وينطفئ المصباح.',closed?'good':'bad')}
+  ctx.cols(['المفتاح','السلك','المصباح']);ctx.read=function(){return[sw?'ON':'OFF',cut?'مقطوع':'موصل',sw&&!cut?'يتوهج':'مطفأ']};draw()};
+/* 6. resistors */
+SIMS.resist=function(S,C,cfg,ctx){
+  var CL=[['#1A1A1A','اسود'],['#8B4513','بني'],['#E03131','احمر'],['#F08C00','برتقالي'],['#F2C811','اصفر'],['#2F9E44','اخضر'],['#1971C2','ازرق'],['#7048E8','بنفسجي'],['#868E96','رمادي'],['#F8F9FA','ابيض']];
+  var list=[[1,0,1],[2,2,2],[4,7,2],[3,3,1],[5,6,3],[1,5,4],[2,7,1],[8,2,2],[3,9,0],[6,8,5]].map(function(b){return{b:b,v:(10*b[0]+b[1])*Math.pow(10,b[2])}});
+  var kind='carbon',idx=0,an=false,pot=50,temp=25,light=50,vv=10,broken=false;
+  segc(C,'النوع',[['carbon','كاربونية'],['pot','متغيرة'],['ntc','NTC'],['ptc','PTC'],['ldr','LDR'],['vdr','VDR']],'carbon',function(v){kind=v;draw()});
+  segc(C,'الاوميتر',[['d','رقمي'],['a','تناظري']],'d',function(v){an=v==='a';draw()});
+  var r=row(C);btnc(r,'المقاومة التالية',function(){idx=(idx+1)%list.length;broken=false;draw()},true);btnc(r,'مقاومة تالفة',function(){broken=!broken;draw()},true);
+  var fx=field(C,{label:'العامل المؤثر (دوران / حرارة / ضوء / جهد)',unit:'',min:0,max:100,step:1,value:50,lo:0,hi:100,on:function(v){pot=temp=light=vv=v;draw()}});
+  function R(){if(broken)return Infinity;if(kind==='carbon')return list[idx].v;if(kind==='pot')return Math.max(1,10000*pot/100);
+    if(kind==='ntc')return 10000*Math.exp(3950*(1/(temp+273.15)-1/298.15));if(kind==='ptc')return 100+4900/(1+Math.exp(-(temp-60)/6));
+    if(kind==='ldr')return 200000*Math.exp(-Math.log(100)*light/100);return 1e6/(1+Math.pow(vv/40,6)*1e4)}
+  function draw(){S.innerHTML='';var r=R();
+    el('line',{x1:60,y1:150,x2:540,y2:150,stroke:'var(--wire)','stroke-width':5},S);
+    if(kind==='carbon'){el('rect',{x:200,y:115,width:200,height:70,rx:30,fill:'#E4CFA3',stroke:'var(--fg)','stroke-width':2},S);
+      list[idx].b.forEach(function(c,i){el('rect',{x:230+i*40,y:116,width:18,height:68,fill:CL[c][0],stroke:'#333','stroke-width':.8},S)});el('rect',{x:360,y:116,width:14,height:68,fill:'#D4A017'},S);
+      el('text',{x:300,y:220,'class':'lbl sm'},S,list[idx].b.map(function(c){return CL[c][1]}).join(' ، ')+' ، ذهبي')}
+    else{el('rect',{x:220,y:118,width:160,height:64,rx:12,fill:'var(--surface2)',stroke:'var(--fg)','stroke-width':2},S);el('text',{x:300,y:157,'class':'lbl'},S,{pot:'متغيرة',ntc:'NTC',ptc:'PTC',ldr:'LDR',vdr:'VDR'}[kind]);
+      el('text',{x:300,y:220,'class':'lbl sm'},S,{pot:'دوران الذراع '+pot+'%',ntc:'الحرارة '+temp+' °C',ptc:'الحرارة '+temp+' °C',ldr:'شدة الضوء '+light+'%',vdr:'الجهد المسلط '+vv+' V'}[kind])}
+    if(broken)el('path',{d:'M285 120L315 180',stroke:'var(--bad)','stroke-width':5},S);
+    W(S,'M60 150V280H200');W(S,'M540 150V280H400');
+    meter(S,300,300,{analog:an,val:isFinite(r)?Math.min(r,1e6):Infinity,max:an?1:1,unit:'Ω',label:an?'اوميتر':'اوميتر رقمي',txt:an?undefined:(isFinite(r)?eng0(r,'Ω'):'OL')});
+    if(an){/* analog ohm scale: 0 on right */S.lastChild&&0;}
+    ctx.say(broken?'القراءة <b>OL (لا نهائية)</b>: المقاومة مقطوعة وتالفة.':kind==='carbon'?'قيمة الالوان = <b>'+eng0(list[idx].v,'Ω')+' ± 5%</b>، والقراءة '+eng0(r,'Ω')+'. تأكد انها ضمن التفاوت.':'قيمة المقاومة الان <b>'+eng0(r,'Ω')+'</b>. غيّر العامل المؤثر وراقب القراءة.','good')}
+  ctx.cols(['النوع','العامل','القراءة']);ctx.read=function(){var r=R();return[kind==='carbon'?'كاربونية':kind,kind==='carbon'?'-':pot,isFinite(r)?eng0(r,'Ω'):'OL']};draw()};
+/* 7. Ohm's law */
+SIMS.ohm=function(S,C,cfg,ctx){var V=9,R=10,mode='inv';
+  segc(C,'التجربة',[['inv','عكسي: الجهد ثابت 9V'],['dir','طردي: المقاومة ثابتة']],'inv',function(v){mode=v;if(v==='inv'){fv.set(9);V=9}draw()});
+  var fv=field(C,{label:'الفولتية V',unit:'V',min:1,max:12,step:1,value:9,lo:0,on:function(v){V=v;draw()}});
+  segc(C,'المقاومة R',[[10,'10Ω'],[100,'100Ω'],[1000,'1kΩ']],10,function(v){R=+v;draw()});
+  function draw(){S.innerHTML='';var I=V/R;battG(S,90,190,num(V)+'V');W(S,'M90 184V70H250');W(S,'M350 70H470V160');resG(S,470,190,R+'Ω',true);W(S,'M470 216V310H90V196');
+    meter(S,300,70,{analog:false,val:I,unit:'A',label:'اميتر (توالي)'});W(S,'M520 160H560V230H520');meter(S,300,240,{analog:false,val:V,unit:'V',label:'فولتميتر (توازي)'});
+    el('text',{x:540,y:150,'class':'lbl sm'},S,'V');
+    ctx.say('I = V ÷ R = '+num(V)+' ÷ '+R+' = <b>'+eng0(I,'A')+'</b>، و R = V ÷ I = <b>'+R+' Ω</b>. '+(mode==='inv'?'زد المقاومة ولاحظ <b>نقصان</b> التيار.':'زد الفولتية ولاحظ <b>زيادة</b> التيار بنفس النسبة.'),'good')}
+  ctx.cols(['V (V)','R (Ω)','I (A)','V ÷ I']);ctx.read=function(){return[num(V),R,num(V/R,4),num(V/(V/R))]};ctx.chart={x:0,y:2,xl:'V',yl:'I'};draw()};
+/* 8. resistor networks */
+SIMS.rnet=function(S,C,cfg,ctx){var mode='s',E=20,R=[6.8,2.2,2],F=[];
+  segc(C,'الربط',[['s','توالي'],['p','توازي'],['m','مختلط']],'s',function(v){mode=v;draw()});
+  F.push(field(C,{label:'جهد المجهز E',unit:'V',min:1,max:30,step:1,value:20,lo:0,on:function(v){E=v;draw()}}));
+  ['R1','R2','R3'].forEach(function(n,i){F.push(field(C,{label:n,unit:'Ω',min:1,max:100,step:.1,value:R[i],lo:.01,on:function(v){R[i]=v;draw()}}))});
+  var rr=row(C);btnc(rr,'قيم الكتاب للتوازي (10Ω ×3، 20V)',function(){R=[10,10,10];E=20;[20,10,10,10].forEach(function(v,i){F[i].set(v)});mode='p';draw()},true);
+  function calc(){var RT,I,V=[0,0,0],Ib=[0,0,0];
+    if(mode==='s'){RT=R[0]+R[1]+R[2];I=E/RT;V=R.map(function(r){return I*r});Ib=[I,I,I]}
+    else if(mode==='p'){RT=1/(1/R[0]+1/R[1]+1/R[2]);I=E/RT;V=[E,E,E];Ib=R.map(function(r){return E/r})}
+    else{var rp=R[0]*R[1]/(R[0]+R[1]);RT=rp+R[2];I=E/RT;var vp=I*rp;V=[vp,vp,I*R[2]];Ib=[vp/R[0],vp/R[1],I]}
+    return{RT:RT,I:I,V:V,Ib:Ib}}
+  function draw(){S.innerHTML='';var c=calc();battG(S,60,190,E+'V');
+    if(mode==='s'){W(S,'M60 184V70H540V310H60V196');[170,300,430].forEach(function(x,i){el('rect',{x:x-34,y:60,width:68,height:20,fill:'var(--surface)'},S);resG(S,x,70,'R'+(i+1)+'='+R[i]+'Ω');el('text',{x:x,y:105,'class':'lbl sm'},S,'V'+(i+1)+'='+num(c.V[i])+'V')})}
+    else if(mode==='p'){W(S,'M60 184V60H200V270');W(S,'M60 196V330H460V60');[60,165,270].forEach(function(y,i){W(S,'M200 '+y+'H460');el('rect',{x:296,y:y-12,width:68,height:24,fill:'var(--surface)'},S);resG(S,330,y,'R'+(i+1)+'='+R[i]+'Ω');el('text',{x:330,y:y+30,'class':'lbl sm'},S,'I'+(i+1)+'='+num(c.Ib[i],3)+'A')})}
+    else{W(S,'M60 184V70H160V250M160 70H160');W(S,'M160 70H320M160 250H320M320 70V250');[70,250].forEach(function(y,i){el('rect',{x:206,y:y-12,width:68,height:24,fill:'var(--surface)'},S);resG(S,240,y,'R'+(i+1)+'='+R[i]+'Ω');el('text',{x:240,y:y+30,'class':'lbl sm'},S,'I'+(i+1)+'='+num(c.Ib[i],3)+'A')});
+      W(S,'M320 160H540V330H60V196');el('rect',{x:396,y:148,width:68,height:24,fill:'var(--surface)'},S);resG(S,430,160,'R3='+R[2]+'Ω')}
+    ctx.say('R<sub>T</sub> = <b>'+num(c.RT,3)+' Ω</b> ، I<sub>T</sub> = <b>'+num(c.I,3)+' A</b><br>'+(mode==='s'?'V1 + V2 + V3 = '+c.V.map(function(v){return num(v)}).join(' + ')+' = '+num(c.V[0]+c.V[1]+c.V[2])+' V = E':mode==='p'?'I1 + I2 + I3 = '+c.Ib.map(function(v){return num(v,3)}).join(' + ')+' = '+num(c.Ib[0]+c.Ib[1]+c.Ib[2],3)+' A = I<sub>T</sub>':'R1 // R2 = '+num(R[0]*R[1]/(R[0]+R[1]),3)+' Ω ثم + R3'),'good')}
+  ctx.cols(['الربط','E','R<sub>T</sub>','I<sub>T</sub>','V1','V2','V3']);ctx.read=function(){var c=calc();return[{s:'توالي',p:'توازي',m:'مختلط'}[mode],E,num(c.RT,3),num(c.I,3),num(c.V[0]),num(c.V[1]),num(c.V[2])]};draw()};
+/* 9. capacitor identification & ohmmeter test */
+SIMS.capid=function(S,C,cfg,ctx){var T={el:['كيماوية (الكتروليتية)','لها قطبية، سعتها كبيرة، شكلها اسطواني ومكتوب عليها µF والجهد'],ce:['سيراميك','صغيرة قرصية بلا قطبية، عليها رمز مثل 104'],mi:['مايكا','دقيقة ومستقرة للترددات العالية'],po:['بوليستر','مستطيلة بلا قطبية'],ta:['تانتالوم','صغيرة لها قطبية، سعة كبيرة نسبة لحجمها'],va:['متغيرة (ترمر)','تتغير سعتها بالتدوير']};
+  var k='el',state='good',t=9,run=false;
+  var sel=document.createElement('select');Object.keys(T).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=T[x][0];sel.appendChild(o)});sel.addEventListener('change',function(){k=sel.value;draw()});
+  var l=document.createElement('label');l.className='lab-l';l.textContent='نوع المتسعة';C.appendChild(l);C.appendChild(sel);
+  segc(C,'حالة المتسعة (للتدريب)',[['good','سليمة'],['short','مقصورة Short'],['open','مفتوحة Open']],'good',function(v){state=v;t=9;draw()});
+  btnc(row(C),'ضع مجسي الاوميتر التناظري',function(){t=0;run=true},false);
+  function needle(){if(state==='short')return 1;if(state==='open')return 0;return t<0.15?t/0.15:Math.max(0,Math.exp(-(t-.15)/0.9))}
+  function draw(){S.innerHTML='';
+    if(k==='el'||k==='ta'){el('rect',{x:120,y:90,width:90,height:150,rx:14,fill:k==='ta'?'#E8A33D':'#2563EB'},S);el('rect',{x:120,y:90,width:22,height:150,fill:'#9CA3AF',opacity:.7},S);el('text',{x:131,y:170,style:'font:700 18px var(--font);fill:#fff;stroke:none','text-anchor':'middle'},S,'−');el('text',{x:175,y:160,'text-anchor':'middle',style:'font:700 13px var(--font);fill:#fff;stroke:none'},S,'100µF');el('text',{x:175,y:180,'text-anchor':'middle',style:'font:700 13px var(--font);fill:#fff;stroke:none'},S,'250V')}
+    else if(k==='ce'){el('ellipse',{cx:165,cy:160,rx:60,ry:52,fill:'#E8A33D'},S);el('text',{x:165,y:170,'text-anchor':'middle',style:'font:700 26px var(--font);fill:#3B2300;stroke:none'},S,'104')}
+    else if(k==='va'){el('circle',{cx:165,cy:160,r:55,fill:'#2F9E44'},S);el('rect',{x:150,y:120,width:30,height:80,rx:6,fill:'#fff'},S)}
+    else el('rect',{x:105,y:115,width:120,height:90,rx:10,fill:k==='mi'?'#C2410C':'#F59F00'},S);
+    W(S,'M140 240V300M190 240V300');el('text',{x:165,y:330,'class':'lbl sm'},S,T[k][1]);
+    var f=needle();meter(S,440,150,{analog:true,val:f,max:1,unit:'Ω',label:'اوميتر ×1k'});
+    el('text',{x:440,y:90,'class':'lbl sm'},S,'0 Ω  ←  المؤشر  →  ∞');
+    ctx.say(state==='good'?'<b>سليمة:</b> المؤشر قفز نحو الصفر ثم رجع ببطء نحو ∞ لان المتسعة تشحن من بطارية الاوميتر.':state==='short'?'<b>مقصورة:</b> المؤشر ثابت على الصفر ولا يرجع.':'<b>مفتوحة:</b> المؤشر لا يتحرك ابدا.',state==='good'?'good':'bad')}
+  ctx.cols(['النوع','الحالة','حركة المؤشر']);ctx.read=function(){return[T[k][0],{good:'سليمة',short:'مقصورة',open:'مفتوحة'}[state],{good:'يتحرك ثم يرجع',short:'ثابت على الصفر',open:'لا يتحرك'}[state]]};
+  ctx.tick=function(dt){if(run){t+=dt*speed;if(t>5)run=false;draw()}};draw()};
+/* 10. RC charge / discharge */
+SIMS.rc=function(S,C,cfg,ctx){var st={m:'idle',vc:0,t:0,v0:0,V:9,R:10e3,Cc:100e-6,h:[]};
+  field(C,{label:'جهد المجهز',unit:'V',min:1,max:24,value:9,lo:.01,on:function(v){st.V=v;reset()}});
+  field(C,{label:'المقاومة R',units:[['kΩ',1e3],['Ω',1],['MΩ',1e6]],min:1,max:100,value:10,lo:.001,on:function(v){st.R=v;reset()}});
+  field(C,{label:'السعة C',units:[['µF',1e-6],['nF',1e-9]],min:10,max:2000,step:10,value:100,lo:1e-6,on:function(v){st.Cc=v;reset()}});
+  var r=row(C);btnc(r,'المفتاح على (1) شحن',function(){go('c')});btnc(r,'المفتاح على (2) تفريغ',function(){go('d')},true);btnc(r,'تصفير',function(){st.vc=0;go('idle')},true);
+  function reset(){st.t=0;st.v0=st.vc;st.h=[[0,st.vc]];draw()}
+  function go(m){st.m=m;reset()}
+  function I(){return st.m==='c'?(st.V-st.vc)/st.R:st.m==='d'?-st.vc/st.R:0}
+  function draw(){S.innerHTML='';var tau=st.R*st.Cc;
+    battG(S,60,130,st.V+'V');W(S,'M60 124V50H150');W(S,'M60 136V200H260');el('circle',{cx:150,cy:50,r:5,fill:'var(--fg)'},S);el('circle',{cx:150,cy:110,r:5,fill:'var(--fg)'},S);W(S,'M150 110V200');
+    el('text',{x:150,y:38,'class':'lbl sm'},S,'(1)');el('text',{x:130,y:115,'class':'lbl sm'},S,'(2)');
+    el('line',{x1:210,y1:80,x2:st.m==='d'?155:155,y2:st.m==='d'?108:st.m==='c'?52:70,stroke:'var(--amber)','stroke-width':5},S);W(S,'M210 80H250');resG(S,280,80,eng0(st.R,'Ω'));W(S,'M306 80H350V115');
+    el('line',{x1:320,y1:120,x2:380,y2:120,stroke:'var(--fg)','stroke-width':5},S);el('line',{x1:320,y1:136,x2:380,y2:136,stroke:'var(--fg)','stroke-width':5},S);W(S,'M350 141V200H150');el('text',{x:395,y:132,'class':'lbl sm','text-anchor':'start'},S,eng0(st.Cc,'F'));
+    meter(S,500,60,{analog:false,val:st.vc,unit:'V',label:'جهد المتسعة'});meter(S,500,170,{analog:false,val:Math.abs(I()),unit:'A',label:'التيار'});
+    /* graph */var gx=40,gy=230,gw=520,gh=120;el('line',{x1:gx,y1:gy+gh,x2:gx+gw,y2:gy+gh,'class':'axis'},S);el('line',{x1:gx,y1:gy,x2:gx,y2:gy+gh,'class':'axis'},S);
+    for(var k=1;k<=6;k++)el('text',{x:gx+gw*k/6,y:gy+gh+14,'class':'lbl sm'},S,k+'τ');
+    if(st.h.length>1)el('polyline',{points:st.h.map(function(p){return (gx+Math.min(6,p[0]/tau)/6*gw).toFixed(1)+','+(gy+gh-p[1]/Math.max(st.V,1e-9)*gh).toFixed(1)}).join(' '),'class':'curve'},S);
+    el('text',{x:gx+6,y:gy-6,'class':'lbl sm','text-anchor':'start'},S,'جهد المتسعة مع الزمن');
+    ctx.say('τ = R × C = '+eng0(st.R,'Ω')+' × '+eng0(st.Cc,'F')+' = <b>'+eng0(tau,'s')+'</b>. '+(st.m==='c'?'يجري <b>الشحن</b>: Vc = '+num(st.vc)+' V':st.m==='d'?'يجري <b>التفريغ</b>: التيار بعكس اتجاه الشحن، Vc = '+num(st.vc)+' V':'اختر وضعية المفتاح (1) للشحن.'),'good')}
+  ctx.cols(['الوضعية','الزمن','Vc','I']);ctx.read=function(){return[st.m==='c'?'شحن':st.m==='d'?'تفريغ':'-',eng0(st.t,'s'),num(st.vc)+' V',eng0(Math.abs(I()),'A')]};
+  var acc=0;ctx.tick=function(dt){if(st.m==='idle')return;var tau=st.R*st.Cc;st.t+=dt*speed*tau*5/7;st.vc=st.m==='c'?st.V-(st.V-st.v0)*Math.exp(-st.t/tau):st.v0*Math.exp(-st.t/tau);if(st.t/tau<6.2)st.h.push([st.t,st.vc]);acc+=dt;if(acc>.07){acc=0;draw()}};draw()};
+/* 11. capacitors series/parallel */
+SIMS.capnet=function(S,C,cfg,ctx){var mode='s',V=150,Cs=[500,500,500],sw1=true,sw2=false,glow=0,F=[];
+  segc(C,'الربط',[['s','توالي'],['p','توازي']],'s',function(v){mode=v;glow=0;draw()});
+  F.push(field(C,{label:'الجهد',unit:'V',min:1,max:200,value:150,lo:0,on:function(v){V=v;draw()}}));
+  ['C1','C2','C3'].forEach(function(n,i){F.push(field(C,{label:n,unit:'µF',min:100,max:3000,step:100,value:500,lo:.001,on:function(v){Cs[i]=v;draw()}}))});
+  var r=row(C);btnc(r,'المفتاح (1): شحن',function(){sw1=true;sw2=false;draw()},true);btnc(r,'المفتاح (2): تفريغ في المصباح',function(){sw1=false;sw2=true;glow=1;draw()},true);
+  function Ceq(){return mode==='s'?1/(1/Cs[0]+1/Cs[1]+1/Cs[2]):Cs[0]+Cs[1]+Cs[2]}
+  function draw(){S.innerHTML='';var ce=Ceq(),Q=ce*V,Vk=Cs.map(function(c){return mode==='s'?Q/c:V});
+    battG(S,60,190,V+'V');W(S,'M60 184V60H120');W(S,'M60 196V270H540V230');
+    if(mode==='s'){W(S,'M120 60H540V150');[200,320,440].forEach(function(x,i){el('rect',{x:x-14,y:40,width:28,height:40,fill:'var(--surface)'},S);el('line',{x1:x-7,y1:40,x2:x-7,y2:80,stroke:'var(--accent)','stroke-width':5},S);el('line',{x1:x+7,y1:40,x2:x+7,y2:80,stroke:'var(--accent)','stroke-width':5},S);el('text',{x:x,y:30,'class':'lbl sm'},S,'C'+(i+1)+'='+Cs[i]+'µF');el('text',{x:x,y:100,'class':'lbl sm'},S,'V='+num(Vk[i],1)+'V')})}
+    else{W(S,'M120 60H200V240M400 60V240M400 60H540V150');[60,150,240].forEach(function(y,i){W(S,'M200 '+y+'H400');el('rect',{x:280,y:y-20,width:40,height:40,fill:'var(--surface)'},S);el('line',{x1:293,y1:y-18,x2:293,y2:y+18,stroke:'var(--accent)','stroke-width':5},S);el('line',{x1:307,y1:y-18,x2:307,y2:y+18,stroke:'var(--accent)','stroke-width':5},S);el('text',{x:300,y:y-26,'class':'lbl sm'},S,'C'+(i+1)+'='+Cs[i]+'µF')});W(S,'M200 240V270')}
+    lampG(S,540,190,sw2?glow:0,false);el('text',{x:575,y:200,'class':'lbl sm'},S,'مصباح');
+    meter(S,300,330,{analog:false,val:ce*1e-6,unit:'F',label:'جهاز RLC'});
+    var over=Vk.some(function(v){return v>160});
+    ctx.say('C<sub>eq</sub> = <b>'+num(ce,1)+' µF</b> ('+(mode==='s'?'اصغر من اصغر متسعة':'مجموع السعات')+'). '+(mode==='s'?'الجهد يتوزع: '+Vk.map(function(v){return num(v,1)}).join(' + ')+' = '+num(V)+' V.':'الجهد نفسه على كل متسعة.')+(over?' <b>تحذير: جهد احدى المتسعات يتجاوز قدرة تحملها فتتلف.</b>':'')+(sw2?' المصباح توهج لفترة قصيرة من الطاقة المخزونة.':''),over?'bad':'good')}
+  ctx.cols(['الربط','C1, C2, C3 (µF)','C<sub>eq</sub> (µF)','V']);ctx.read=function(){return[mode==='s'?'توالي':'توازي',Cs.join('، '),num(Ceq(),1),V]};
+  ctx.tick=function(dt){if(sw2&&glow>0){glow=Math.max(0,glow-dt*speed/(mode==='p'?6:1.5));draw()}};draw()};
+/* 12. coil */
+SIMS.coil=function(S,C,cfg,ctx){var N=50,core='air';var MU={air:1,iron:200,fer:60};
+  segc(C,'عدد اللفات',[[50,'50'],[100,'100'],[150,'150'],[200,'200']],50,function(v){N=+v;draw()});
+  segc(C,'القلب',[['air','هوائي'],['fer','فيرايت'],['iron','حديدي']],'air',function(v){core=v;draw()});
+  function L(){return 4e-7*Math.PI*MU[core]*N*N*(2e-4)/0.03}
+  function draw(){S.innerHTML='';var turns=Math.min(30,Math.round(N/7));
+    el('rect',{x:150,y:140,width:300,height:60,rx:8,fill:core==='air'?'var(--surface2)':core==='iron'?'#8D99A6':'#3B3B46'},S);
+    for(var i=0;i<turns;i++){var x=160+i*(280/turns);el('ellipse',{cx:x,cy:170,rx:6,ry:38,fill:'none',stroke:'#C2410C','stroke-width':3},S)}
+    W(S,'M160 208V280H120');W(S,'M440 208V280H480');meter(S,300,300,{analog:false,val:L(),unit:'H',label:'جهاز RLC'});
+    el('text',{x:300,y:110,'class':'lbl'},S,'ملف '+N+' لفة · قلب '+{air:'هوائي',fer:'فيرايت',iron:'حديدي'}[core]);
+    ctx.say('المحاثة L = <b>'+eng0(L(),'H')+'</b>. ضاعف عدد اللفات ولاحظ ان المحاثة تصير نحو <b>اربعة اضعاف</b>، والقلب الحديدي يزيدها كثيرا.','good')}
+  ctx.cols(['اللفات','القلب','L']);ctx.read=function(){return[N,{air:'هوائي',fer:'فيرايت',iron:'حديدي'}[core],eng0(L(),'H')]};ctx.chart={x:0,y:2,xl:'N',yl:'L',parse:true};draw()};
+/* 13. transformers */
+SIMS.trafo=function(S,C,cfg,ctx){var T={pw:['محولة قدرة 220V/12V',220,12,95,1.2],out:['محولة خرج',12,3,8,0.6],drv:['محولة قيادة',12,12,40,38],ch:['محولة شاحن هاتف',220,5,180,0.9]};
+  var k='pw',fault='ok',probe='p';
+  var sel=document.createElement('select');Object.keys(T).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=T[x][0];sel.appendChild(o)});sel.addEventListener('change',function(){k=sel.value;draw()});C.appendChild(sel);
+  segc(C,'الحالة (للتدريب)',[['ok','سليمة'],['open','ملف مقطوع'],['short','قصر مع القلب']],'ok',function(v){fault=v;draw()});
+  segc(C,'مجسا الاوميتر على',[['p','الابتدائي'],['s','الثانوي'],['ps','بين الملفين'],['core','ملف والقلب']],'p',function(v){probe=v;draw()});
+  function read(){var t=T[k];if(probe==='p')return fault==='open'?Infinity:t[3];if(probe==='s')return t[4];if(probe==='ps')return Infinity;return fault==='short'?0.5:Infinity}
+  function draw(){S.innerHTML='';var t=T[k];el('rect',{x:200,y:70,width:200,height:180,rx:10,fill:'none',stroke:'#9FB3C8','stroke-width':24},S);
+    for(var i=0;i<7;i++)el('ellipse',{cx:200,cy:100+i*20,rx:24,ry:7,fill:'none',stroke:'var(--accent)','stroke-width':3.5},S);
+    for(i=0;i<4;i++)el('ellipse',{cx:400,cy:130+i*20,rx:24,ry:7,fill:'none',stroke:'#E8590C','stroke-width':3.5},S);
+    W(S,'M176 100H90M176 220H90');W(S,'M424 130H510M424 190H510');el('text',{x:90,y:88,'class':'lbl sm'},S,'ابتدائي '+t[1]+'V');el('text',{x:510,y:118,'class':'lbl sm'},S,'ثانوي '+t[2]+'V');
+    if(fault==='open')el('text',{x:150,y:160,'class':'lbl',style:'fill:var(--bad)'},S,'✂');
+    var r=read();meter(S,300,310,{analog:false,val:r,unit:'Ω',label:'اوميتر',txt:isFinite(r)?eng0(r,'Ω'):'OL'});
+    ctx.say(probe==='p'||probe==='s'?(isFinite(r)?'مقاومة الملف <b>'+eng0(r,'Ω')+'</b>. الملف ذو المقاومة الاكبر هو طرف <b>الفولتية العالية</b>.':'<b>OL:</b> الملف مقطوع (تالف).'):(isFinite(r)?'<b>قصر!</b> يوجد اتصال بين الملف والقلب: المحولة تالفة.':'<b>OL:</b> لا اتصال، وهذا هو الصحيح للمحولة السليمة.'),(isFinite(r)&&probe!=='p'&&probe!=='s')||(!isFinite(r)&&(probe==='p'||probe==='s'))?'bad':'good')}
+  ctx.cols(['المحولة','الفحص','القراءة']);ctx.read=function(){var r=read();return[T[k][0],{p:'الابتدائي',s:'الثانوي',ps:'بين الملفين',core:'ملف والقلب'}[probe],isFinite(r)?eng0(r,'Ω'):'OL']};draw()};
+/* 14. diode test */
+SIMS.diode=function(S,C,cfg,ctx){var D={si:['ثنائي تقويم سليكون',.65,'#333'],z:['زينر 3.3V',.7,'#B45309'],ly:['LED اصفر',2.05,'#F2C811'],lr:['LED احمر',1.85,'#E03131'],lg:['LED اخضر',2.2,'#2F9E44'],pd:['ثنائي ضوئي',.6,'#555']};
+  var k='si',fwd=true,state='ok',light=false;
+  var sel=document.createElement('select');Object.keys(D).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=D[x][0];sel.appendChild(o)});sel.addEventListener('change',function(){k=sel.value;draw()});C.appendChild(sel);
+  segc(C,'المجسات',[['f','احمر على الانود (امامي)'],['r','احمر على الكاثود (عكسي)']],'f',function(v){fwd=v==='f';draw()});
+  segc(C,'الحالة (للتدريب)',[['ok','سليم'],['short','مقصور'],['open','مفتوح']],'ok',function(v){state=v;draw()});
+  btnc(row(C),'تسليط / حجب الضوء (للثنائي الضوئي)',function(){light=!light;draw()},true);
+  function val(){if(state==='short')return .002;if(state==='open')return Infinity;if(k==='pd'&&!fwd&&light)return .45;return fwd?D[k][1]:Infinity}
+  function draw(){S.innerHTML='';var d=D[k],v=val();
+    el('line',{x1:120,y1:150,x2:480,y2:150,stroke:'var(--wire)','stroke-width':4},S);
+    el('path',{d:'M270 120L270 180L330 150Z',fill:d[2]},S);el('line',{x1:332,y1:120,x2:332,y2:180,stroke:d[2],'stroke-width':5},S);
+    el('text',{x:270,y:205,'class':'lbl sm'},S,'انود A');el('text',{x:335,y:205,'class':'lbl sm'},S,'كاثود K');
+    if(k[0]==='l'&&fwd&&state==='ok')el('circle',{cx:300,cy:150,r:40,fill:d[2],opacity:.35},S);
+    el('circle',{cx:120,cy:150,r:9,fill:fwd?'#E03131':'#222'},S);el('circle',{cx:480,cy:150,r:9,fill:fwd?'#222':'#E03131'},S);
+    meter(S,300,290,{analog:false,val:v,unit:'V',label:'ملتيميتر وضع الثنائي',txt:isFinite(v)?num(v,3)+' V':'OL'});
+    var m;if(state==='short')m='<b>مقصور:</b> يقرأ صفرا تقريبا بالاتجاهين.';else if(state==='open')m='<b>مفتوح:</b> OL بالاتجاهين.';else m=fwd?'<b>انحياز امامي:</b> القراءة '+num(v,2)+' V وهي فولتية الحاجز'+(k[0]==='l'?' ويضيء الـLED خافتا.':'.'):'<b>انحياز عكسي:</b> '+(isFinite(v)?'الثنائي الضوئي يوصل قليلا عند الضوء.':'OL، وهذا يعني ان الثنائي سليم.');
+    ctx.say(m,state==='ok'?'good':'bad')}
+  ctx.cols(['الثنائي','الانحياز','القراءة']);ctx.read=function(){var v=val();return[D[k][0],fwd?'امامي':'عكسي',isFinite(v)?num(v,2)+' V':'OL']};draw()};
+/* 15. zener */
+SIMS.zener=function(S,C,cfg,ctx){var Vin=9,has=true,Vz=6,Rs=100,RL=300;
+  field(C,{label:'فولتية الدخل Vin',unit:'V',min:0,max:20,step:.5,value:9,lo:0,on:function(v){Vin=v;draw()}});
+  btnc(row(C),'رفع / ارجاع ثنائي زينر',function(){has=!has;draw()},true);
+  function out(){var vl=Vin*RL/(RL+Rs);return has?Math.min(vl,Vz):vl}
+  function draw(){S.innerHTML='';var vo=out(),b=Math.min(1.3,(vo/6)**2),burnt=vo>8.5;
+    battG(S,60,190,num(Vin)+'V');W(S,'M60 184V80H140');resG(S,170,80,'100Ω');W(S,'M196 80H520V160');W(S,'M60 196V300H520V220');
+    if(has){W(S,'M330 80V150');el('path',{d:'M310 190L350 190L330 160Z',fill:'#B45309'},S);el('path',{d:'M310 156H350L354 150M310 156L306 162',stroke:'#B45309','stroke-width':3,fill:'none'},S);W(S,'M330 190V300');el('text',{x:370,y:180,'class':'lbl sm','text-anchor':'start'},S,'زينر 6V (عكسي)')}
+    lampG(S,520,190,burnt?0:b,burnt);el('text',{x:548,y:250,'class':'lbl sm','text-anchor':'start'},S,'مصباح 6V');
+    meter(S,200,230,{analog:false,val:vo,unit:'V',label:'فولتية الحمل'});
+    ctx.say(burnt?'<b>احترق المصباح:</b> بدون زينر ارتفعت فولتيته الى '+num(vo)+' V.':has?(Vin*RL/(RL+Rs)>Vz?'الزينر <b>يثبت</b> الفولتية على '+num(vo)+' V مهما زاد الدخل، والفرق يسقط على المقاومة.':'الدخل قليل: الزينر لم يبدأ التوصيل بعد، الحمل '+num(vo)+' V.'):'بدون زينر: فولتية الحمل تتبع الدخل ('+num(vo)+' V).',burnt?'bad':'good')}
+  ctx.cols(['Vin (V)','زينر','V الحمل (V)']);ctx.read=function(){return[num(Vin),has?'موجود':'مرفوع',num(out())]};ctx.chart={x:0,y:2,xl:'Vin',yl:'Vout'};draw()};
+/* 16. LED & photodiode */
+SIMS.led=function(S,C,cfg,ctx){var part='led',V=6,R=330,light=30,col='#E03131';
+  segc(C,'الدائرة',[['led','الثنائي الباعث للضوء'],['pd','الثنائي الضوئي']],'led',function(v){part=v;draw()});
+  field(C,{label:'الفولتية',unit:'V',min:0,max:12,step:.5,value:6,lo:0,on:function(v){V=v;draw()}});
+  field(C,{label:'المقاومة',unit:'Ω',min:100,max:2000,step:10,value:330,lo:1,on:function(v){R=v;draw()}});
+  field(C,{label:'شدة الضوء على الثنائي الضوئي',unit:'%',min:0,max:100,value:30,lo:0,hi:100,on:function(v){light=v;draw()}});
+  function vals(){if(part==='led'){var I=Math.max(0,(V-1.9)/R);return{I:I,vo:null}}var I2=(5+light*1.5)*1e-6*(V/12+.5);return{I:I2,vo:Math.min(V,I2*100e3)}}
+  function draw(){S.innerHTML='';var o=vals();battG(S,60,190,num(V)+'V');W(S,'M60 184V80H180');resG(S,210,80,part==='led'?R+'Ω':'100kΩ');W(S,'M236 80H460V150');W(S,'M60 196V300H460V220');
+    if(part==='led'){var burn=o.I>0.03;el('circle',{cx:460,cy:185,r:44,fill:col,opacity:burn?0:Math.min(.85,o.I/0.02)},S);el('path',{d:'M440 160L480 160L460 200Z',fill:burn?'#555':col},S);el('line',{x1:438,y1:202,x2:482,y2:202,stroke:col,'stroke-width':4},S);
+      meter(S,250,220,{analog:false,val:o.I,unit:'A',label:'تيار الـLED'});ctx.say(burn?'<b>احترق الـLED:</b> التيار '+eng0(o.I,'A')+' اكبر من 30 mA. زد المقاومة.':'I = (V − 1.9) ÷ R = <b>'+eng0(o.I,'A')+'</b>. '+(o.I<0.002?'التيار قليل فالضوء خافت.':'الـLED يضيء.'),burn?'bad':'good')}
+    else{el('path',{d:'M440 200L480 200L460 160Z',fill:'#555'},S);el('line',{x1:438,y1:158,x2:482,y2:158,stroke:'#555','stroke-width':4},S);for(var i=0;i<3;i++)el('path',{d:'M'+(510+i*10)+' '+(120+i*8)+'L485 160',stroke:'var(--amber)','stroke-width':2,opacity:light/100},S);
+      meter(S,250,190,{analog:false,val:o.I,unit:'A',label:'تيار الدائرة'});meter(S,250,300,{analog:false,val:o.vo,unit:'V',label:'VOUT'});
+      ctx.say('الثنائي الضوئي بالانحياز العكسي: كلما زاد الضوء ('+light+'%) زاد التيار الى <b>'+eng0(o.I,'A')+'</b> وارتفع VOUT الى <b>'+num(o.vo)+' V</b>.','good')}}
+  ctx.cols(['الدائرة','V','R / الضوء','I','VOUT']);ctx.read=function(){var o=vals();return[part==='led'?'LED':'ثنائي ضوئي',num(V),part==='led'?R+'Ω':light+'%',eng0(o.I,'A'),o.vo===null?'-':num(o.vo)]};draw()};
+/* 17. rectifiers */
+SIMS.rect=function(S,C,cfg,ctx){var type='half',vpp=cfg.filter?5:4,f=cfg.filter?10:100,Cf=cfg.filter?5000:0,RL=1000;
+  if(!cfg.filter)segc(C,'المقوم',[['half','نصف موجة'],['full','موجة كاملة (قنطرة)']],'half',function(v){type=v;draw()});
+  field(C,{label:'الدخل Vp-p',unit:'V',min:1,max:20,step:.5,value:vpp,lo:.1,on:function(v){vpp=v;draw()}});
+  field(C,{label:'التردد',unit:'Hz',min:5,max:200,step:5,value:f,lo:.1,on:function(v){f=v;draw()}});
+  if(cfg.filter)field(C,{label:'متسعة المرشح',unit:'µF',min:0,max:10000,step:100,value:Cf,lo:0,on:function(v){Cf=v;draw()}});
+  function outF(){var Vp=vpp/2,vd=type==='half'?.7:1.4,tau=RL*Cf*1e-6;
+    return function(t){var s=Vp*Math.sin(2*Math.PI*f*t),r=type==='half'?Math.max(0,s-vd):Math.max(0,Math.abs(s)-vd);
+      if(!cfg.filter||Cf<=0)return r;var per=1/f,peak=Math.max(0,Vp-vd),tt=(t%per+per)%per,tp=per/4;var dtt=tt>=tp?tt-tp:tt+per-tp;var dec=peak*Math.exp(-dtt/Math.max(tau,1e-9));return Math.max(r,dec)}}
+  function draw(){S.innerHTML='';var Vp=vpp/2,o=outF(),td=niceT(1/f),vd=niceDiv(Vp);
+    scope(S,20,20,560,240,[{f:wave('sine',vpp,f),col:'#60A5FA',label:'الدخل CH1'},{f:o,col:'#4ADE80',label:'الخرج CH2'}],vd,td);
+    el('text',{x:300,y:300,'class':'lbl'},S,cfg.filter?'مقوم نصف موجة + متسعة '+Cf+'µF + حمل 1kΩ':type==='half'?'ثنائي واحد IN4001 + حمل 1kΩ':'قنطرة من اربعة ثنائيات + حمل 1kΩ');
+    var Vdc;if(cfg.filter){var mx=0,mn=1e9;for(var i=0;i<400;i++){var v=o(i/400/f+5/f);mx=Math.max(mx,v);mn=Math.min(mn,v)}Vdc=(mx+mn)/2;ctx.say('التموج Ripple = <b>'+num(mx-mn,2)+' Vp-p</b>، والخرج تقريبا <b>'+num(Vdc,2)+' V</b> مستمر. '+(Cf<=0?'بدون متسعة الخرج نصف موجة نابضة.':'زد السعة ولاحظ ان التموج يقل.'),'good')}
+    else{Vdc=type==='half'?Vp/Math.PI:2*Vp/Math.PI;ctx.say('Vp = '+num(Vp)+' V، T = '+eng0(1/f,'s')+'. '+(type==='half'?'Vdc = Vp ÷ π = <b>'+num(Vdc,3)+' V</b>':'Vdc = 2Vp ÷ π = <b>'+num(Vdc,3)+' V</b>، وتردد الخرج '+eng0(2*f,'Hz'))+' (بدون هبوط الثنائيات).','good')}}
+  ctx.cols(['الدائرة','Vp-p','f','Vdc / الخرج']);ctx.read=function(){var Vp=vpp/2;return[cfg.filter?'مع مرشح '+Cf+'µF':type==='half'?'نصف موجة':'قنطرة',num(vpp),f+' Hz',num(cfg.filter?Vp-.7:(type==='half'?Vp/Math.PI:2*Vp/Math.PI),3)+' V']};draw()};
+/* 18. BJT test */
+SIMS.bjt=function(S,C,cfg,ctx){var typ='npn',red='B',black='E';
+  segc(C,'الترانزستور (مجهول للطالب)',[['npn','قطعة 1'],['pnp','قطعة 2']],'npn',function(v){typ=v;draw()});
+  segc(C,'المجس الاحمر (+) على',[['B','B'],['C','C'],['E','E']],'B',function(v){red=v;draw()});
+  segc(C,'المجس الاسود (−) على',[['B','B'],['C','C'],['E','E']],'E',function(v){black=v;draw()});
+  function read(){if(red===black)return null;var pair=[red,black].sort().join('');if(pair==='CE')return Infinity;
+    var fwd=typ==='npn'?red==='B':black==='B';return fwd?(pair==='BE'?.68:.64):Infinity}
+  function draw(){S.innerHTML='';el('path',{d:'M260 90A50 50 0 1 1 260 230A50 50 0 1 1 260 90',fill:'#2F3B4A'},S);
+    el('circle',{cx:300,cy:160,r:70,fill:'#2F3B4A'},S);el('text',{x:300,y:166,'text-anchor':'middle',style:'font:700 16px var(--font);fill:#fff;stroke:none'},S,'BC107');
+    [['E',250],['B',300],['C',350]].forEach(function(p){W(S,'M'+p[1]+' 230V300');el('text',{x:p[1],y:320,'class':'lbl'},S,p[0]);
+      if(red===p[0])el('circle',{cx:p[1],cy:300,r:9,fill:'#E03131'},S);if(black===p[0])el('circle',{cx:p[1],cy:300,r:9,fill:'#222'},S)});
+    var v=read();meter(S,490,150,{analog:false,val:v,unit:'V',label:'وضع الثنائي',txt:v===null?'---':isFinite(v)?num(v,2)+' V':'OL'});
+    ctx.say(v===null?'ضع المجسين على طرفين مختلفين.':isFinite(v)?'الوصلة <b>'+red+'–'+black+'</b> توصل ('+num(v,2)+' V): الاحمر على '+(red==='B'?'القاعدة فالترانزستور <b>NPN</b>':'الجامع/الباعث والاسود على القاعدة فهو <b>PNP</b>')+'.':'<b>OL</b>: الوصلة لا توصل بهذا الاتجاه.','good')}
+  ctx.cols(['القطعة','الاحمر','الاسود','القراءة']);ctx.read=function(){var v=read();return[typ==='npn'?'1':'2',red,black,v===null?'-':isFinite(v)?num(v,2)+' V':'OL']};draw()};
+/* 19. transistor switch */
+SIMS.tswitch=function(S,C,cfg,ctx){var Vb=2,on=true,Vcc=9;
+  field(C,{label:'جهد القاعدة Vb',unit:'V',min:0,max:5,step:.1,value:2,lo:0,on:function(v){Vb=v;draw()}});
+  field(C,{label:'جهد المصدر Vcc',unit:'V',min:3,max:12,value:9,lo:0,on:function(v){Vcc=v;draw()}});
+  btnc(row(C),'مفتاح القاعدة',function(){on=!on;draw()},true);
+  function calc(){var Ib=on?Math.max(0,(Vb-.7)/4700):0,Icmax=(Vcc-2-.2)/1000,Ic=Math.min(100*Ib,Math.max(0,Icmax));return{Ib:Ib,Ic:Ic,sat:100*Ib>=Icmax}}
+  function draw(){S.innerHTML='';var c=calc();battG(S,520,170,Vcc+'V');W(S,'M520 164V50H380V80');resG(S,380,105,'1kΩ',true);W(S,'M380 131V140');
+    el('path',{d:'M365 140H395L380 165Z',fill:'#E03131'},S);el('line',{x1:364,y1:167,x2:396,y2:167,stroke:'#E03131','stroke-width':3},S);el('circle',{cx:380,cy:155,r:34,fill:'#E03131',opacity:Math.min(.8,c.Ic/0.006)},S);
+    W(S,'M380 167V200');el('circle',{cx:370,cy:230,r:34,fill:'none',stroke:'var(--fg)','stroke-width':2},S);el('line',{x1:350,y1:212,x2:350,y2:248,stroke:'var(--fg)','stroke-width':4},S);
+    W(S,'M350 222L380 200M350 238L380 260');el('path',{d:'M372 252L384 262L370 262Z',fill:'var(--fg)'},S);W(S,'M380 260V320H520V176');W(S,'M320 230H350');
+    resG(S,270,230,'4.7kΩ');W(S,'M244 230H176');battG(S,170,230,'Vb = '+Vb+'V',false);W(S,'M164 230H130');el('circle',{cx:130,cy:230,r:4,fill:'var(--fg)'},S);el('circle',{cx:95,cy:230,r:4,fill:'var(--fg)'},S);el('line',{x1:95,y1:230,x2:on?130:125,y2:on?230:205,stroke:'var(--amber)','stroke-width':4},S);W(S,'M95 230H70V320H380');
+    el('text',{x:410,y:235,'class':'lbl sm','text-anchor':'start'},S,'BC107');
+    ctx.say('I<sub>B</sub> = (Vb − 0.7) ÷ 4.7kΩ = <b>'+eng0(c.Ib,'A')+'</b> ، I<sub>C</sub> = <b>'+eng0(c.Ic,'A')+'</b>. '+(c.Ib<=0?'الترانزستور في <b>القطع (OFF)</b> والـLED مطفأ.':c.sat?'الترانزستور في <b>الاشباع (ON)</b> كمفتاح مغلق. تيار القاعدة الصغير يتحكم بتيار جامع اكبر بكثير.':'يعمل في المنطقة الفعالة: الـLED خافت.'),'good')}
+  ctx.cols(['Vb','I<sub>B</sub>','I<sub>C</sub>','الحالة']);ctx.read=function(){var c=calc();return[Vb,eng0(c.Ib,'A'),eng0(c.Ic,'A'),c.Ib<=0?'OFF':c.sat?'ON':'فعالة']};draw()};
+/* 20. direct-coupled amplifier */
+SIMS.dcamp=function(S,C,cfg,ctx){var vin=.05,f=1000,g1=-12,g2=-15,Vcc=15;
+  field(C,{label:'سعة الدخل Vp',unit:'mV',min:5,max:200,value:50,lo:.1,on:function(v){vin=v/1000;draw()}});
+  field(C,{label:'ربح المرحلة الاولى',unit:'',min:2,max:40,value:12,lo:1,on:function(v){g1=-v;draw()}});
+  field(C,{label:'ربح المرحلة الثانية',unit:'',min:2,max:40,value:15,lo:1,on:function(v){g2=-v;draw()}});
+  function draw(){S.innerHTML='';var G=g1*g2,lim=Vcc/2-.5,o=function(t){var v=G*vin*Math.sin(2*Math.PI*f*t);return Math.max(-lim,Math.min(lim,v))};
+    scope(S,20,20,560,230,[{f:function(t){return vin*Math.sin(2*Math.PI*f*t)*20},col:'#60A5FA',label:'الدخل (×20 للعرض)'},{f:o,col:'#4ADE80',label:'الخرج'}],niceDiv(Math.min(lim,Math.abs(G)*vin)),niceT(1/f));
+    [130,330].forEach(function(x,i){el('rect',{x:x,y:270,width:140,height:50,rx:10,fill:'var(--surface2)',stroke:'var(--fg)'},S);el('text',{x:x+70,y:300,'class':'lbl'},S,'مرحلة '+(i+1)+': ×'+Math.abs(i?g2:g1))});W(S,'M270 295H330');el('text',{x:300,y:285,'class':'lbl sm'},S,'ربط مباشر');
+    var clip=Math.abs(G)*vin>lim;ctx.say('الربح الكلي = '+Math.abs(g1)+' × '+Math.abs(g2)+' = <b>'+Math.abs(G)+'</b>. الخرج = '+num(Math.abs(G)*vin,2)+' Vp '+(clip?'<b>لكنه يُقص</b> لانه يتجاوز حدود المصدر.':'')+' والطور نفس طور الدخل (انعكاسان × 180°).',clip?'bad':'good')}
+  ctx.cols(['Vin (mV)','الربح الكلي','Vout (V)']);ctx.read=function(){var G=Math.abs(g1*g2);return[num(vin*1000),G,num(Math.min(Vcc/2-.5,G*vin),2)]};draw()};
+/* 21-23. op-amp */
+SIMS.opamp=function(S,C,cfg,ctx){var m=cfg.mode,V1=m==='open'?4:m==='sub'?5:1,f1=m==='sum'?5:1,V2=m==='sub'?10:5,f2=m==='sub'?2:1,ref=5,R1=10,Rf=m==='inv'?100:10,s1=true,s2=true,dc2=false,Vs=13;
+  if(m==='open'){field(C,{label:'سعة مولد الدالة Vp',unit:'V',min:1,max:12,value:4,lo:0,on:function(v){V1=v;draw()}});field(C,{label:'التردد',unit:'Hz',min:1,max:10,value:1,lo:.1,on:function(v){f1=v;draw()}});field(C,{label:'جهد المرجع المستمر',unit:'V',min:-10,max:10,value:5,on:function(v){ref=v;draw()}})}
+  else if(m==='inv'||m==='non'){field(C,{label:'الدخل Vp',unit:'V',min:.1,max:5,step:.1,value:1,lo:0,on:function(v){V1=v;draw()}});field(C,{label:'R1',unit:'kΩ',min:1,max:100,value:10,lo:.01,on:function(v){R1=v;draw()}});field(C,{label:'Rf',unit:'kΩ',min:1,max:200,value:Rf,lo:.01,on:function(v){Rf=v;draw()}})}
+  else{field(C,{label:'V1',unit:'V',min:0,max:10,step:.5,value:V1,lo:0,on:function(v){V1=v;draw()}});field(C,{label:'V2',unit:'V',min:0,max:12,step:.5,value:V2,lo:0,on:function(v){V2=v;draw()}});
+    var r=row(C);btnc(r,'S1 ON/OFF',function(){s1=!s1;draw()},true);btnc(r,'S2 ON/OFF',function(){s2=!s2;draw()},true);if(m==='sum')btnc(r,'V2 مستمر / متناوب',function(){dc2=!dc2;draw()},true)}
+  function src(){var a=s1?wave('sine',2*V1,f1):function(){return 0},b=!s2?function(){return 0}:dc2?function(){return V2}:wave('sine',2*V2,f2);return{a:a,b:b}}
+  function out(t){var cl=function(v){return Math.max(-Vs,Math.min(Vs,v))};
+    if(m==='open')return Math.max(-1,Math.min(1,(V1*Math.sin(2*Math.PI*f1*t)-ref)*2e5))*Vs;
+    if(m==='inv')return cl(-Rf/R1*V1*Math.sin(2*Math.PI*f1*t));if(m==='non')return cl((1+Rf/R1)*V1*Math.sin(2*Math.PI*f1*t));
+    var s=src();return m==='sub'?cl(s.b(t)-s.a(t)):cl(-(s.a(t)+s.b(t)))}
+  function draw(){S.innerHTML='';var tr=[];var s=src();
+    if(m==='open'||m==='inv'||m==='non')tr.push({f:function(t){return V1*Math.sin(2*Math.PI*f1*t)},col:'#60A5FA',label:'الدخل'});else{tr.push({f:s.a,col:'#60A5FA',label:'V1'});tr.push({f:s.b,col:'#F59F00',label:'V2'})}
+    if(m==='open')tr.push({f:function(){return ref},col:'#F472B6',label:'المرجع'});tr.push({f:out,col:'#4ADE80',label:'الخرج'});
+    scope(S,20,20,560,250,tr,m==='open'||m==='sub'||m==='sum'?5:niceDiv(Math.max(V1,Math.min(Vs,Math.abs((m==='inv'?Rf/R1:1+Rf/R1)*V1)))),m==='sum'||m==='sub'?.2:niceT(1/f1));
+    el('path',{d:'M260 290L260 360L340 325Z',fill:'var(--surface2)',stroke:'var(--fg)','stroke-width':2},S);el('text',{x:285,y:330,'class':'lbl sm'},S,'741');
+    el('text',{x:268,y:308,'class':'lbl sm'},S,'−');el('text',{x:268,y:350,'class':'lbl sm'},S,'+');if(m==='inv'||m==='non')el('text',{x:360,y:330,'class':'lbl','text-anchor':'start'},S,'R1 = '+num(R1)+' kΩ   Rf = '+num(Rf)+' kΩ');
+    var msg;if(m==='open')msg='بدون تغذية عكسية الربح هائل، فالخرج يقفز بين <b>+'+Vs+'V و −'+Vs+'V</b>: موجب عندما يكون الدخل اكبر من المرجع ('+ref+'V). الموجة الجيبية صارت <b>مربعة</b> (مقارن).';
+    else if(m==='inv'){var G=-Rf/R1;msg='G = −Rf ÷ R1 = −'+num(Rf)+' ÷ '+num(R1)+' = <b>'+num(G,2)+'</b>. Vout = '+num(Math.abs(G*V1),2)+' Vp معكوسة الطور 180°'+(Math.abs(G*V1)>Vs?' <b>(مقصوصة: تشبع)</b>':'')+'.'}
+    else if(m==='non'){var G2=1+Rf/R1;msg='G = 1 + Rf ÷ R1 = <b>'+num(G2,2)+'</b>. Vout = '+num(G2*V1,2)+' Vp بنفس الطور'+(G2*V1>Vs?' <b>(مقصوصة)</b>':'')+'.'}
+    else if(m==='sub')msg='Vout = V2 − V1. الان S1 '+(s1?'ON':'OFF')+' و S2 '+(s2?'ON':'OFF')+': '+(s1&&s2?'الخرج فرق الموجتين.':s1?'Vout = −V1 (معكوس).':s2?'Vout = V2.':'لا خرج.');
+    else msg='Vout = −(V1 + V2). '+(s1&&s2?(dc2?'جمع المستمر '+V2+'V مع الجيبية <b>أزاح</b> الموجة للاسفل.':'جمع موجتين مختلفتي التردد يعطي موجة مركبة.'):'دخل واحد فقط: الخرج معكوسه.');
+    ctx.say(msg,'good')}
+  ctx.cols(['الدائرة','الدخل','الربح / الحالة','Vout']);ctx.read=function(){var name={open:'بدون تغذية',inv:'عاكس',non:'غير عاكس',sub:'طارح',sum:'جامع'}[m];
+    if(m==='inv')return[name,V1+'V','G='+num(-Rf/R1,2),num(Math.min(Vs,Rf/R1*V1),2)+' Vp'];if(m==='non')return[name,V1+'V','G='+num(1+Rf/R1,2),num(Math.min(Vs,(1+Rf/R1)*V1),2)+' Vp'];
+    if(m==='open')return[name,V1+'V','المرجع '+ref+'V','±'+Vs+'V'];return[name,'V1='+V1+' V2='+V2,'S1 '+(s1?'ON':'OFF')+' S2 '+(s2?'ON':'OFF'),m==='sub'?num((s2?V2:0)-(s1?V1:0),2)+' (قمة)':num(-((s1?V1:0)+(s2?V2:0)),2)+' (قمة)']};draw()};
+/* 24. oscillators */
+SIMS.osc=function(S,C,cfg,ctx){var rc=cfg.type==='rc',R=10,Cc=rc?.01:.1,L1=5,L2=5,Vcc=rc?11:9,sw=true,ph=0;
+  if(rc){field(C,{label:'R',unit:'kΩ',min:1,max:100,value:10,lo:.01,on:function(v){R=v;draw()}});field(C,{label:'C',unit:'µF',min:.001,max:1,step:.001,value:.01,lo:1e-6,on:function(v){Cc=v;draw()}});
+    field(C,{label:'جهد التغذية',unit:'V',min:0,max:15,step:.5,value:11,lo:0,on:function(v){Vcc=v;draw()}})}
+  else{field(C,{label:'L1',unit:'mH',min:1,max:50,value:5,lo:.001,on:function(v){L1=v;draw()}});field(C,{label:'L2',unit:'mH',min:1,max:50,value:5,lo:.001,on:function(v){L2=v;draw()}});field(C,{label:'C',unit:'µF',min:.01,max:1,step:.01,value:.1,lo:1e-6,on:function(v){Cc=v;draw()}});btnc(row(C),'المفتاح SW',function(){sw=!sw;draw()},true)}
+  function F(){return rc?1/(2*Math.PI*R*1e3*Cc*1e-6*Math.sqrt(6)):1/(2*Math.PI*Math.sqrt((L1+L2)*1e-3*Cc*1e-6))}
+  function running(){return rc?Vcc>=6:sw}
+  function draw(){S.innerHTML='';var f=F(),A=running()?(rc?Math.min(1,(Vcc-6)/3)*4:3):0;
+    scope(S,20,20,560,230,[{f:function(t){return A*Math.sin(2*Math.PI*f*t)},col:'#4ADE80',label:'الخرج'}],2,niceT(1/f),ph/f);
+    if(rc){for(var i=0;i<3;i++){var x=120+i*130;el('rect',{x:x,y:285,width:20,height:30,fill:'var(--surface)',stroke:'var(--fg)'},S);el('line',{x1:x+40,y1:285,x2:x+40,y2:315,stroke:'var(--accent)','stroke-width':4},S);el('line',{x1:x+50,y1:285,x2:x+50,y2:315,stroke:'var(--accent)','stroke-width':4},S);el('text',{x:x+35,y:340,'class':'lbl sm'},S,'RC '+(i+1)+' (60°)')}}
+    else{el('text',{x:300,y:300,'class':'lbl'},S,'دائرة رنين: L1 + L2 = '+(L1+L2)+' mH مع C = '+Cc+' µF')}
+    ctx.say(running()?'التردد f = '+(rc?'1 ÷ (2πRC√6) ≈ 0.065 ÷ RC':'1 ÷ (2π√((L1+L2)C))')+' = <b>'+eng0(f,'Hz')+'</b>. السعة '+num(2*A,1)+' Vp-p.':rc?'جهد التغذية قليل: ربح المكبر غير كاف فلا تبدأ الدائرة بالتذبذب. ارفع الجهد ببطء.':'المفتاح OFF: انقطع مسار التغذية الراجعة فتوقف التذبذب.',running()?'good':'bad')}
+  ctx.cols([rc?'R, C':'L1+L2, C','التغذية / SW','f']);ctx.read=function(){return[rc?R+'kΩ, '+Cc+'µF':(L1+L2)+'mH, '+Cc+'µF',rc?Vcc+'V':(sw?'ON':'OFF'),running()?eng0(F(),'Hz'):'لا تذبذب']};
+  ctx.tick=function(dt){ph+=dt*speed*.5;draw()};draw()};
+
+var DONE={};try{DONE=JSON.parse(localStorage.getItem('vlab-done')||'{}')||{}}catch(e){DONE={}}
+function saveDone(){try{localStorage.setItem('vlab-done',JSON.stringify(DONE))}catch(e){}}
+var curTick=null,lastT2=0;
+function loop2(t){var dt=lastT2?Math.min(.05,(t-lastT2)/1000):0;lastT2=t;if(curTick){try{curTick(dt)}catch(e){curTick=null;throw e}}requestAnimationFrame(loop2)}
+function dn(id){return id.replace('-a',' أ').replace('-b',' ب')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var UC=['','#0B7285','#1971C2','#6741D9','#D9480F','#2B8A3E','#C2255C','#B7791F'];
+var UNAME=['','الاولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'];
+function ring(p,c){var r=34,L=2*Math.PI*r;return '<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(L*p).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 42 42)"/></svg>'}
+function home(){curTick=null;document.body.style.removeProperty('--uc');var app=$('#app'),n=EX.length,d=EX.filter(function(e){return DONE[e.id]}).length;
+  var h='<section class="hero2"><div class="hcopy"><p class="kick">كتاب اساسيات الكهرباء والالكترونيك · الصف الاول</p><h2>ادخل الورشة، اربط الدائرة، وشوف النتيجة بعينك</h2><p>كل بطاقة عمل في الكتاب صارت تجربة حية: غيّر القيم، اقرأ الاجهزة، سجّل القراءات، وتحقق من فهمك.</p>'+
+    '<div class="stats"><div><b>'+n+'</b><span>تجربة</span></div><div><b>'+UNITS.length+'</b><span>وحدات</span></div><div><b>'+d+'</b><span>منجزة</span></div></div>'+
+    '<a class="go" href="#ex-'+(EX.find(function(e){return !DONE[e.id]})||EX[0]).id+'">'+(d?'كمّل من حيث وقفت':'ابدأ اول تجربة')+' ←</a></div>'+
+    '<div class="hart"><svg viewBox="0 0 360 260" aria-hidden="true"><defs><pattern id="gp" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1E4D3A" stroke-width="1"/></pattern></defs>'+
+    '<rect x="10" y="10" width="340" height="200" rx="18" fill="#0C1F17" stroke="#2C5A47" stroke-width="3"/><rect x="26" y="26" width="308" height="168" fill="url(#gp)"/>'+
+    '<path id="hw" d="M26 110 C 64 30, 102 30, 140 110 S 216 190, 254 110 S 316 30, 334 70" fill="none" stroke="#4ADE80" stroke-width="4"/>'+
+    '<path d="M26 150 H70 V70 H130 V150 H190 V70 H250 V150 H310 V70 H334" fill="none" stroke="#F6B73C" stroke-width="3" opacity=".85"/>'+
+    '<circle cx="60" cy="236" r="10" fill="#F6B73C"/><circle cx="100" cy="236" r="10" fill="#E03131"/><circle cx="140" cy="236" r="10" fill="#3BC9DB"/><rect x="190" y="226" width="150" height="20" rx="10" fill="#1B3A5C"/><rect x="190" y="226" width="'+(20+130*d/n).toFixed(0)+'" height="20" rx="10" fill="#4ADE80"/></svg>'+
+    '<div class="rw">'+ring(d/n,'#4ADE80')+'<div><b dir="ltr">'+Math.round(d/n*100)+'%</b><span>تقدمك</span></div></div></div></section>';
+  h+='<nav class="uchips" aria-label="الوحدات">'+UNITS.map(function(u){return '<a href="#" data-u="'+u.n+'" style="--uc:'+UC[u.n]+'">'+u.n+'. '+esc(u.t)+'</a>'}).join('')+'</nav>';
+  UNITS.forEach(function(u){var list=EX.filter(function(e){return e.u===u.n}),dd=list.filter(function(e){return DONE[e.id]}).length;
+    h+='<section class="unit2" id="u'+u.n+'" style="--uc:'+UC[u.n]+'"><div class="uh"><span class="un">'+u.n+'</span><div><h3>الوحدة '+UNAME[u.n]+': '+esc(u.t)+'</h3><span>صفحات الكتاب '+u.p+' · '+list.length+' تجارب · منجز '+dd+'</span></div></div><div class="grid2">';
+    list.forEach(function(e){h+='<a class="ex2'+(DONE[e.id]?' done':'')+'" href="#ex-'+e.id+'"><span class="n">'+dn(e.id)+'</span><span class="tt">'+esc(e.t)+'</span><span class="pg"><span>صفحة '+e.page+'</span><span>'+esc(e.time)+'</span>'+(DONE[e.id]?'<span class="ok">✓ منجزة</span>':'')+'</span></a>'});
+    h+='</div></section>'});
+  app.innerHTML=h;window.scrollTo(0,0);
+  $$('.uchips a').forEach(function(x){x.addEventListener('click',function(ev){ev.preventDefault();var t=$('#u'+x.getAttribute('data-u'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})})})}
+function showEx(id){var i=EX.findIndex(function(e){return e.id===id});if(i<0)return home();var e=EX[i],app=$('#app');curTick=null;document.body.style.setProperty('--uc',UC[e.u]);
+  var h='<button class="back" id="bk" type="button">→ كل التمارين</button>'+
+  '<div class="xhead"><div class="n"><small>بطاقة</small>'+dn(e.id)+'</div><div><p class="uk">الوحدة '+UNAME[e.u]+' · '+esc(UNITS[e.u-1].t)+'</p><h2>'+esc(e.t)+'</h2><div class="meta"><span class="chip">بطاقة عمل رقم '+dn(e.id)+'</span><span class="chip">صفحة '+e.page+' في الكتاب</span><span class="chip">الزمن: '+esc(e.time)+'</span><span class="chip">ورشة الكهرباء والالكترونيك</span></div></div></div>'+
+  '<div class="lab"><div class="card stage"><svg id="sv" viewBox="0 0 600 380" role="img" aria-label="منضدة العمل الافتراضية"></svg></div><div class="side"><div class="card" id="ctl" style="display:flex;flex-direction:column;gap:10px"></div><div class="msg" id="msg" aria-live="polite"></div></div></div>'+
+  '<div class="card sec"><h3>سجل القراءات</h3><div class="rtools"><button class="btn" id="rec" type="button">سجّل القراءة الحالية</button><button class="btn ghost" id="clr" type="button">مسح الجدول</button></div><div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><div class="empty" id="emp">غيّر القيم ثم اضغط "سجّل القراءة" لملء الجدول كما في كراس التقارير.</div><div class="chart" id="ch"></div></div>'+
+  '<div class="two sec"><div class="card"><h3>الهدف</h3><p class="goal">'+esc(e.goal)+'</p><h3>التجهيزات والادوات</h3><ul class="eqp">'+e.eq.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
+  '<div class="card"><h3>خطوات العمل (من الكتاب)</h3><ol class="steps" id="st">'+e.steps.map(function(s){return '<li tabindex="0">'+esc(s)+'</li>'}).join('')+'</ol></div></div>'+
+  '<div class="two sec"><div class="card theory"><h3>الشرح</h3>'+e.theory+'</div><div class="card"><h3>تحقق من فهمك</h3><div id="qz"></div></div></div>'+
+  '<div class="nav2">'+(i>0?'<a class="btn ghost" href="#ex-'+EX[i-1].id+'">→ التمرين السابق ('+dn(EX[i-1].id)+')</a>':'<span></span>')+(i<EX.length-1?'<a class="btn" href="#ex-'+EX[i+1].id+'">التمرين التالي ('+dn(EX[i+1].id)+') ←</a>':'')+'</div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  $('#bk').addEventListener('click',function(){location.hash=''});
+  /* steps */var lis=$$('#st li'),cur=0;function upd(){lis.forEach(function(l,k){l.classList.toggle('cur',k===cur)})}
+  lis.forEach(function(l,k){function t(){l.classList.toggle('ok');cur=lis.findIndex(function(x){return!x.classList.contains('ok')});upd();check()}l.addEventListener('click',t);l.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();t()}})});upd();
+  /* quiz */var qz=$('#qz'),got={};e.quiz.forEach(function(q,qi){var d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(qi+1)+'. '+esc(q[0])+'</p><div class="opts"></div>';
+    q[1].forEach(function(o,oi){var b=document.createElement('button');b.type='button';b.textContent=o;b.addEventListener('click',function(){$$('button',d).forEach(function(x){x.className=''});b.className=oi===q[2]?'right':'wrong';if(oi===q[2])got[qi]=1;else $$('button',d)[q[2]]&&0;check()});$('.opts',d).appendChild(b)});qz.appendChild(d)});
+  function check(){var allSteps=lis.every(function(l){return l.classList.contains('ok')}),allQ=Object.keys(got).length===e.quiz.length;
+    if(allQ&&(allSteps||Object.keys(got).length)){if(!DONE[e.id]){DONE[e.id]=1;saveDone()}}}
+  /* sim */var rows=[],cols=[];var ctx={say:function(h,t){say($('#msg'),h,t)},cols:function(c){cols=c;$('#th').innerHTML='<tr>'+c.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'}};
+  SIMS[e.sim]($('#sv'),$('#ctl'),e.cfg||{},ctx);curTick=ctx.tick||null;
+  function render(){$('#tb').innerHTML=rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('');$('#emp').hidden=rows.length>0;chart()}
+  function chart(){var ch=$('#ch');ch.innerHTML='';if(!ctx.chart||rows.length<2)return;var c=ctx.chart,pts=rows.map(function(r){return[parseFloat(r[c.x]),parseFloat(String(r[c.y]).replace(/[^\d.eE+-]/g,''))]}).filter(function(p){return isFinite(p[0])&&isFinite(p[1])});
+    if(c.parse)pts=rows.map(function(r){var m=String(r[c.y]).match(/([\d.]+)\s*([µmk]?)H/);var mul={'':1,m:1e-3,'µ':1e-6,k:1e3};return[parseFloat(r[c.x]),m?parseFloat(m[1])*mul[m[2]]:NaN]}).filter(function(p){return isFinite(p[1])});
+    if(pts.length<2)return;pts.sort(function(a,b){return a[0]-b[0]});var W=560,H=220,L=50,B=30,mx=Math.max.apply(null,pts.map(function(p){return p[0]}))||1,my=Math.max.apply(null,pts.map(function(p){return p[1]}))||1;
+    var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 '+W+' '+H);ch.appendChild(s);el('line',{x1:L,y1:H-B,x2:W-10,y2:H-B,'class':'axis'},s);el('line',{x1:L,y1:10,x2:L,y2:H-B,'class':'axis'},s);
+    var X=function(v){return L+v/mx*(W-L-20)},Y=function(v){return H-B-v/my*(H-B-20)};
+    el('polyline',{points:pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join(' '),'class':'curve'},s);pts.forEach(function(p){el('circle',{cx:X(p[0]),cy:Y(p[1]),r:5,fill:'var(--amber)'},s)});
+    el('text',{x:W-12,y:H-8,'class':'lbl sm','text-anchor':'end'},s,c.xl+' →');el('text',{x:L+6,y:20,'class':'lbl sm','text-anchor':'start'},s,'↑ '+c.yl+' (اقصى '+num(my,4)+')')}
+  $('#rec').addEventListener('click',function(){if(ctx.read){rows.push(ctx.read());if(rows.length>20)rows.shift();render()}});
+  $('#clr').addEventListener('click',function(){rows=[];render()});render()}
+function route(){var h=location.hash.slice(1);if(h.indexOf('ex-')===0)showEx(h.slice(3));else home()}
+window.addEventListener('hashchange',route);route();requestAnimationFrame(loop2);
+
+</script>
+
+</body></html>
