@@ -937,7 +937,8 @@ SIMS.osc=function(S,C,cfg,ctx){var rc=cfg.type==='rc',R=10,Cc=rc?.01:.1,L1=5,L2=
   ctx.tick=function(dt){ph+=dt*speed*.5;draw()};draw()};
 
 var DONE={};try{DONE=JSON.parse(localStorage.getItem('vlab-done')||'{}')||{}}catch(e){DONE={}}
-function saveDone(){try{localStorage.setItem('vlab-done',JSON.stringify(DONE))}catch(e){}}
+function saveDone(){try{localStorage.setItem('vlab-done',JSON.stringify(DONE))}catch(e){}postDone()}
+function postDone(){try{if(window.parent!==window)window.parent.postMessage({type:'mzVlab',done:Object.keys(DONE),total:EX.length},'*')}catch(e){}}
 var curTick=null,lastT2=0;
 function loop2(t){var dt=lastT2?Math.min(.05,(t-lastT2)/1000):0;lastT2=t;if(curTick){try{curTick(dt)}catch(e){curTick=null;throw e}}requestAnimationFrame(loop2)}
 function dn(id){return id.replace('-a',' أ').replace('-b',' ب')}
@@ -992,7 +993,7 @@ function showEx(id){var i=EX.findIndex(function(e){return e.id===id});if(i<0)ret
   $('#rec').addEventListener('click',function(){if(ctx.read){rows.push(ctx.read());if(rows.length>20)rows.shift();render()}});
   $('#clr').addEventListener('click',function(){rows=[];render()});render()}
 function route(){var h=location.hash.slice(1);if(h.indexOf('ex-')===0)showEx(h.slice(3));else home()}
-window.addEventListener('hashchange',route);route();requestAnimationFrame(loop2);
+window.addEventListener('hashchange',route);route();requestAnimationFrame(loop2);postDone();
 
 </script>
 
